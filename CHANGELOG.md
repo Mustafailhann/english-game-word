@@ -1,5 +1,13 @@
 # Sürüm geçmişi
 
+## 24 Aralık 2026 • Zayıf nokta analizi ve CI
+
+- İstatistikler sayfasına “Zayıf noktalar ve öneriler” paneli: en zayıf beceri, en zayıf kategori, az keşfedilen hedef alan ve en zayıf kelimeler. Her öneri tek tıkla ilgili derse veya alıştırmaya götürür.
+- Yeni “Zayıf” ders türü: hata oranı, FSRS hatırlama olasılığı, son yanıt ve “zor” işaretine göre en zayıf kartlar seçilir. Akıllı Tekrar sayfasından da açılabilir.
+- GitHub Actions: typecheck, lint, birim testleri, üretim derlemesi ve Playwright.
+- Node.js 24 gereksinimi `.nvmrc` ve `engines` ile sabitlendi. Test betiği `--test-isolation` bayrağı nedeniyle Node 22’de çalışmıyordu.
+- Playwright, sistemde Chromium yoksa kendi tarayıcısını kullanır.
+
 ## 24 Aralık 2026 • Supabase hesapları ve eşitleme
 
 - İsteğe bağlı e-posta ve parola girişi, cihaz bağlantısı ve çevrimdışı çalışma sonrası eşitleme.

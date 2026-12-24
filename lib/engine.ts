@@ -76,6 +76,26 @@ const priority=(w:Word)=>{const r=s.cards[w.id]
 if(r)return (due(r,at)?10000:0)+(s.hard.includes(w.id)||r.lastBad?1000:0)+Math.min(90,r.wrong*3)+30-r.skills.filter(x=>x[0]>0).length
 return s.hard.includes(w.id)?900:0}
 return words.filter(w=>!s.known.includes(w.id)).sort((a,b)=>priority(b)-priority(a))}
+/**
+ * How urgently a studied card needs remedial practice, from 0 (fine) to about 1.1.
+ * Combines the error rate, the FSRS recall probability, the last answer and the "hard" flag.
+ */
+export function weakness(s: State, w: Word, at = Date.now()) {
+  const r = s.cards[w.id]
+  if (!r || s.known.includes(w.id)) return 0
+  const accuracy = (r.correct + 1) / (r.correct + r.wrong + 2)
+  const recall = scheduler.get_retrievability(r.card, new Date(at), false)
+  if (!r.wrong && !r.lastBad && recall >= 0.8) return 0
+  return (1 - accuracy) * 0.5 + (1 - recall) * 0.3 + (r.lastBad ? 0.2 : 0) + (s.hard.includes(w.id) ? 0.1 : 0)
+}
+/** Studied words that need remedial practice, weakest first. */
+export function weakWords(s: State, words: Word[], at = Date.now()) {
+  return words
+    .map(w => ({ w, score: weakness(s, w, at) }))
+    .filter(x => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .map(x => x.w)
+}
 export function newLesson(s:State,words:Word[],origin='Ders',one?:Word){
 const pool=studyPool(s,words),cat=categories[chapterCats[chapter(s)]]
 const missed=new Set(today(s,offset(day(),-1)).missed??[])
@@ -97,7 +117,7 @@ return items.filter(w=>{if(!w.ex)return true;if(seen.has(w.ex))return false;seen
 const daily=pickDistinct(core)
 const focus=fresh.filter(w=>s.words.includes(w)||s.hard.includes(w.id))
 const newBatch=[...new Set([...focus.slice(0,1),...daily.slice(0,2),...relevant.slice(0,1),...daily.slice(2,5),...fresh])]
-const picks=one?[one]:origin==='Tekrar'?reviewPool.slice(0,5):origin==='Yeni'?newBatch.slice(0,size):origin!=='Ders'?[...new Set([...priority,...fresh,...pool])].filter(w=>w.cat===origin).slice(0,size):[...new Set([...priority.slice(0,Math.max(1,size-2)),...newBatch,...pool])].slice(0,size)
+const picks=one?[one]:origin==='Tekrar'?reviewPool.slice(0,5):origin==='Zayıf'?weakWords(s,pool).slice(0,size):origin==='Yeni'?newBatch.slice(0,size):origin!=='Ders'?[...new Set([...priority,...fresh,...pool])].filter(w=>w.cat===origin).slice(0,size):[...new Set([...priority.slice(0,Math.max(1,size-2)),...newBatch,...pool])].slice(0,size)
 if(!picks.length)return false
 const queue=picks.map(w=>{
 const card=s.cards[w.id]

@@ -4,7 +4,7 @@
 
 ## Çalıştırma
 
-Node.js 22.13 veya üzeriyle bağımlılıkları kur ve geliştirme sunucusunu aç.
+Node.js 24 veya üzeriyle (`.nvmrc`) bağımlılıkları kur ve geliştirme sunucusunu aç.
 
 ```sh
 npm ci
