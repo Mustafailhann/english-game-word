@@ -1,0 +1,42 @@
+export const interviewQuestions = [
+  {
+    id: 'introduce',
+    title: 'Kendini tanıt',
+    question: 'Could you tell me about yourself and why you want to work in IT audit?',
+    hint: 'Eğitimini, ilgili bir çalışmanı ve BT denetimine ilgini birer kısa cümleyle anlat.',
+    criteria: ['Geçmişimi kısa ve net anlattım.', 'Somut bir proje veya beceri verdim.', 'Neden bu rolü istediğimi açıkladım.'],
+    example: 'I recently graduated with a degree in computer engineering. In my final project, I tested a small network and documented the results. I want to work in IT audit because I enjoy checking how systems and controls work.',
+  },
+  {
+    id: 'network',
+    title: 'Bir ağ sorununu açıkla',
+    question: 'A branch application works by IP address but not by name. How would you explain the issue to your manager?',
+    hint: 'Gözlemi aktar, hangi kontrolle başlayacağını söyle ve bir sonraki adımı açıkla.',
+    criteria: ['Gözlem ve olası nedeni ayırdım.', 'Ad çözümlemesini açık bir dille anlattım.', 'Bir sonraki adımı belirttim.'],
+    example: 'Users can reach the application by IP address, but the name does not work. This could be a name resolution issue. I would ask the network team to check the DNS records and test the name again.',
+  },
+  {
+    id: 'evidence',
+    title: 'Kanıt iste',
+    question: 'How would you ask a system owner for evidence that a former employee’s account was disabled?',
+    hint: 'Hesabı, tarihi ve kanıt türünü belirt. Talebi nazik bir cümleyle bitir.',
+    criteria: ['Hangi hesap ve tarih için kanıt istediğimi söyledim.', 'İşe yarar bir kanıt türü verdim.', 'Nazik bir talep kullandım.'],
+    example: 'Could you share the service desk ticket or access log showing when the account was disabled? The employee left on May 3. Please include the account ID and the date of the action.',
+  },
+  {
+    id: 'disagreement',
+    title: 'Bir bulguyu savun',
+    question: 'A manager says missing evidence means the control worked anyway. How would you respond?',
+    hint: 'Yöneticiyi dinlediğini göster. Mevcut kaydın neyi kanıtladığını ve neye ihtiyaç duyduğunu açıkla.',
+    criteria: ['Karşı görüşü saygılı biçimde ele aldım.', 'Kanıt eksikliğini kontrol arızasından ayırdım.', 'Ek kanıt talep ettim.'],
+    example: 'I understand that the team believes the control worked. With the evidence available today, we cannot confirm that it ran for this item. Could you share a dated record that shows who performed the check and what they reviewed?',
+  },
+  {
+    id: 'priorities',
+    title: 'Düzeltme önceliğini anlat',
+    question: 'You found an active former employee account and an outdated equipment list. Which issue would you address first, and why?',
+    hint: 'Hangi koşullarda bir sorunun daha acil olduğunu söyle ve uygulanabilir ilk adımı öner.',
+    criteria: ['Önceliğimi açıkça söyledim.', 'Önceliği riske bağladım.', 'Bir ilk adım ve bir takip önerdim.'],
+    example: 'I would start with the active account because it may still allow access to bank systems. I would ask the owner to disable it and check recent activity. Then I would confirm who owns the equipment list and agree on a date to update it.',
+  },
+]

@@ -1,0 +1,9 @@
+import {X,Check,Volume2} from 'lucide-react'
+import {useEffect,useRef,type ReactNode} from 'react'
+import type {UI} from '@/lib/ui'
+export function Art({n,size=54}:{n:number,size?:number}){return <span aria-hidden className={'art art'+n} style={{width:size,height:size,backgroundPosition:(n%3)*50+'% '+Math.floor(n/3)*50+'%'}}/>}
+export function Bar({value,max,color}:{value:number,max:number,color?:string}){return <div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={max} aria-valuenow={Math.min(value,max)}><i style={{width:Math.min(100,100*value/Math.max(1,max))+'%',background:color}}/></div>}
+export function Modal({title,close,children}:{title:string,close:()=>void,children:ReactNode}){const ref=useRef<HTMLDialogElement>(null);useEffect(()=>{const el=ref.current!;el.showModal();return()=>el.close()},[]);return <dialog ref={ref} aria-label={title} onCancel={close} onClick={e=>{if(e.target===ref.current)close()}}><div className="modalBody stack"><div className="between"><h2>{title}</h2><button className="icon" aria-label="Kapat" onClick={close}><X/></button></div>{children}</div></dialog>}
+export function Speak({ui,value}:{ui:UI,value:string}){return <button className="icon audio" aria-label="Seslendir" title="Seslendir" onClick={()=>ui.speak(value)}><Volume2 size={19}/></button>}
+export function Result({correct,total,children}:{correct:number,total:number,children:ReactNode}){return <div className="panel focus stack center"><Art n={8} size={96}/><h2>Tur tamamlandı!</h2><p>{total} soruda {correct} doğru</p><Bar value={correct} max={total}/>{children}</div>}
+export function Toggle({active,onClick,children}:{active:boolean,onClick:()=>void,children:ReactNode}){return <button type="button" className={'chip '+(active?'chosen':'')} onClick={onClick} aria-pressed={active}>{active&&<Check size={15}/>}{children}</button>}

@@ -1,0 +1,21 @@
+import {advanced} from "./advanced"
+export const cases=[
+{title:'Eski Çalışan Erişimi',en:'Former Employee Access',level:'A1–A2',brief:'Ayrılan personelin erişimlerinin kapatılıp kapatılmadığını incele.',background:'Mira left Northstar Bank two months ago. Her account is still active. You are checking the access list.',evidence:['HR record · Mira Chen · Left on March 4','Access list · MCHEN · Active on May 4','Service desk · No closure ticket'],questions:[
+['What is the main risk?','Unauthorized access','Higher storage costs','Slow network speed','Late payment','Açık kalan hesap, eski çalışanın banka kaynaklarına yetkisiz erişmesine yol açabilir.'],
+['Which control is missing?','A check to disable accounts when people leave','A monthly printer check','A new employee interview','An annual budget review','İşten ayrılma süreci, erişimin zamanında kaldırıldığının kontrolünü içermeli.'],
+['Which finding matches the evidence?','A former employee still has an active account.','Mira used the account yesterday.','The bank lost money.','All accounts are inactive.','Kanıt hesabın etkin olduğunu gösteriyor. Kullanıldığına veya kayba dair kanıt yok.'],
+['What should the bank do first?','Disable the account and review recent activity.','Wait for the next annual review.','Delete all account records.','Give the account to a new employee.','Erişimi kapat, kayıtları koru ve olası kullanımı incele.']
+],vocab:['former employee','unauthorized access','account','revoke','evidence']},
+{title:'Ödeme Yetkileri',en:'Payment Approval Conflict',level:'A2',brief:'Ödeme oluşturma ve onaylama rollerini karşılaştır.',background:'At Cedar Bank, one person creates a payment and a second person must approve it. Alex has both roles.',evidence:['Role list · Alex · Maker + Approver','Payment 721 · Created by Alex · Approved by Alex','Policy P-4 · Two different users required'],questions:[
+['What can happen?','A payment can go through without independent review.','Payments always need three users.','New users cannot log in.','Files become too large.','Tek kişinin işlemi bitirebilmesi bağımsız kontrolü devre dışı bırakır.'],
+['Which control failed?','Segregation of duties','Backup testing','Password length','Asset tracking','Ödeme hazırlama ile onaylama ayrı kişilerde olmalı.'],
+['What can you report?','Alex created and approved payment 721.','Alex stole money.','All payments are wrong.','Alex left the bank.','Çakışma kanıtlı, dolandırıcılık ise kanıtlanmış değil.'],
+['What should management do?','Separate the roles and review similar payments.','Allow everyone to approve.','Remove payment records.','Approve the same payment again.','Rolleri ayırmak ve benzer işlemleri incelemek gerekir.']
+],vocab:['payment','approval','segregation of duties','conflict','role']},
+{title:'Yedekten Dönüş Testi',en:'Recovery Test',level:'B1',brief:'Başarılı yedek kayıtlarının kurtarma için yeterli kanıt sunup sunmadığını değerlendir.',background:'River Bank creates backups every night. Its policy requires a recovery exercise every quarter. The team cannot show the latest test result.',evidence:['Backup log · 30 of 30 jobs complete','Quarterly test register · Q2 blank','Team note · No other test evidence available'],questions:[
+['What remains uncertain?','Whether the bank can recover its data.','Whether backup jobs ran.','Whether a policy exists.','Whether staff use email.','Başarılı kopyalama, verilerin geri döndürülebildiğini tek başına göstermez.'],
+['Which evidence would be most useful?','A dated recovery report with validation results','A new list of backup jobs','An unsigned test plan','A server invoice','Tarihli, sonucu doğrulanmış test raporu kontrolün işleyişini gösterir.'],
+['Choose a precise finding.','No evidence of the Q2 exercise was available.','All backup files are corrupt.','The bank cannot restore any data.','The team deleted every result.','Kanıtın yokluğu ile sistemin çalışmaması ayrı bulgulardır.'],
+['Which action best addresses the gap?','Run a documented recovery test and assign an owner.','Create more copies without testing.','Remove the policy.','Keep only the most recent log.','Sorumlu belirlemek ve testi belgeli yapmak hem kontrolü hem izlenebilirliği güçlendirir.']
+],vocab:['backup','recovery','quarterly','finding','recommendation']}
+,...advanced]

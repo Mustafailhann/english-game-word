@@ -1,0 +1,2 @@
+# Mimari
+Tek adresli Next.js App Router kabuğu, React istemci bileşenleri ve TypeScript alan fonksiyonları. Yerel tek kullanıcı için sunucu hesabı gerekmez. Sabit ders verileri uygulama paketiyle gelir. Kişisel veriler ve devam noktası Dexie üzerinden IndexedDB içinde saklanır. Kart kimlikleri kalıcıdır. Tek bir güncelleme yanıt, kart, görev ve ödül değişikliklerini birlikte işler. FSRS zamanları UTC, çalışma günleri Europe/Istanbul takvimine göre belirlenir. PWA önbelleği kullanıcı kayıtlarından bağımsızdır.
