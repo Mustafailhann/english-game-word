@@ -1,8 +1,10 @@
 'use client'
-import {useState,useRef,useEffect,useMemo,useEffectEvent} from 'react'
+import {useState,useRef,useEffect,useMemo,useEffectEvent,useCallback} from 'react'
 import {day,initial,level,newLesson,track,vocabulary,type State,type Update} from '@/lib/engine'
 import {pronounce,stopVoice} from '@/lib/speech'
-import {read,save} from '@/lib/storage'
+import {read,readCommitted,save,flushed} from '@/lib/storage'
+import {isBlank,snapshot} from '@/lib/sync-plan'
+import {useCloudSync} from '@/lib/use-cloud-sync'
 import {ProgressConflict} from '@/lib/local-progress'
 import {titles,type UI,type Page} from '@/lib/ui'
 import type {Word} from '@/data/words'
@@ -16,7 +18,7 @@ import {Games} from '@/components/Games'
 import {Cases} from '@/components/Cases'
 import {Stats,Awards,Shop} from '@/components/Stats'
 import {Placement,Academy,Practice,Exam} from '@/components/Extra'
-const pages={home:Dashboard,map:Career,quests:Missions,profile:Profile,review:Review,learn:Learn,library:Library,games:Games,cases:Cases,stats:Stats,awards:Awards,shop:Shop,placement:Placement,academy:Academy,practice:Practice,exam:Exam}
+const pages={home:Dashboard,map:Career,quests:Missions,review:Review,learn:Learn,library:Library,games:Games,cases:Cases,stats:Stats,awards:Awards,shop:Shop,placement:Placement,academy:Academy,practice:Practice,exam:Exam}
 export default function App(){
 const [s,set]=useState<State>(initial),ref=useRef(s),[ready,loaded]=useState(false),[err,error]=useState(''),[page,setPage]=useState<Page>('home'),[message,info]=useState(''),timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined),[detail,inspect]=useState<Word>(),[welcome,setup]=useState<{origin:string,w?:Word}>(),[replace,ask]=useState<{origin:string,w?:Word}>(),[up,celebrate]=useState(0),[,tick]=useState(0)
 function toast(msg:string){info(msg);clearTimeout(timer.current);timer.current=setTimeout(()=>info(''),2700)}
@@ -42,10 +44,26 @@ const l=ref.current.lesson
 if(l&&l.index<l.queue.length&&!force){if(!w&&l.origin===origin){go('learn');return}ask({origin,w});return}
 let begun=false;update(t=>{begun=newLesson(t,vocabulary(t),origin,w)});if(begun)go('learn');else toast('Bu grupta çalışılacak kelime yok.')}
 function speak(text:string,rate?:number){pronounce(text,s.prefs.accent,rate??s.prefs.speed,toast)}
+const current=useCallback(()=>ref.current,[])
+const flushCloud=useCallback(async()=>{
+  await flushed()
+  const committed=await readCommitted()
+  const visible=ref.current
+  if(committed?snapshot(committed)!==snapshot(visible):!isBlank(visible))throw new ProgressConflict()
+},[])
+const applyCloud=useCallback(async(data:State,expected:string,active:()=>boolean)=>{
+  await flushed()
+  const previous=ref.current
+  if(!active()||snapshot(previous)!==expected)return false
+  ref.current=data;set(data)
+  try{await save(data);return true}
+  catch(reason){if(ref.current===data){ref.current=previous;set(previous)}throw reason}
+},[])
+const cloud=useCloudSync(ready,current,applyCloud,flushCloud)
 const ui:UI={s,update,words,go,start,toast,inspect,speak}
-const View=pages[page]
+const View=page==='profile'?null:pages[page]
 if(!ready)return <div className="loading"><span className="shield"/>{err||'AuditQuest'}</div>
-return <Shell page={page} ui={ui}><View ui={ui}/>{message&&<div key={message+day()} role="status" className="toast">{message}</div>}{err&&<div className="alert">{err}</div>}
+return <Shell page={page} ui={ui}>{View?<View ui={ui}/>:<Profile ui={ui} cloud={cloud}/>}{message&&<div key={message+day()} role="status" className="toast">{message}</div>}{err&&<div className="alert">{err}</div>}
 {detail&&<Details ui={ui} w={detail} close={()=>inspect(undefined)}/>}
 {welcome&&<Modal title="Öğrenme planını seç" close={()=>setup(undefined)}><PreferencesForm ui={ui} done={()=>{setup(undefined);start(welcome.origin,welcome.w)}}/><button className="textLink" onClick={()=>{setup(undefined);go('placement')}}>Önce seviyemi belirle</button></Modal>}
 {replace&&<Modal title="Devam eden bir dersin var" close={()=>ask(undefined)}><p>Yeni çalışmaya geçersen mevcut sıran değişir. Verdiğin cevaplar ve kazandığın XP korunur.</p><button className="primary" onClick={()=>{ask(undefined);go('learn')}}>Kaldığım Yerden Devam Et</button><button className="ghost" onClick={()=>{ask(undefined);start(replace.origin,replace.w,true)}}>Yeni Çalışmaya Geç</button></Modal>}

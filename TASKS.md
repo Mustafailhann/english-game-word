@@ -25,7 +25,8 @@
 - [x] 19b Haftalık etkinlikler ve beş rozetlik koleksiyon.
 - [ ] 19c Gelişmiş karakter kostümleri.
 - [x] 19d Eski sekmenin daha yeni yerel ilerlemeyi ezmesini önleme ve çakışan kopyayı yedekleme.
-- [ ] 20 Supabase kullanıcı izolasyonu, çevrimdışı kuyruk ve çakışma testleri.
+- [x] 20a Supabase Auth, RLS, cihazlar arası eşitleme ve yerel iki cihaz çakışma testi.
+- [ ] 20b Bağlı Supabase test projesinde canlı giriş ve eşitleme denemesi.
 - [x] 21a Cihazda kaydedilen mülakat alıştırmaları.
 - [ ] 21b Sunucuda isteğe bağlı yapay zekâ adaptörü.
 - [ ] 22 10.000 içerik, gerçek iPhone testi ve performans ölçümü.

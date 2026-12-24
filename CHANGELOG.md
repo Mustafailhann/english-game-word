@@ -1,5 +1,12 @@
 # Sürüm geçmişi
 
+## 24 Aralık 2026 • Supabase hesapları ve eşitleme
+
+- İsteğe bağlı e-posta ve parola girişi, cihaz bağlantısı ve çevrimdışı çalışma sonrası eşitleme.
+- Satır düzeyi güvenlik, karşılaştırmalı sürüm yazımı ve 20 sürümlük bulut geçmişi.
+- İki farklı kopya değiştiğinde açık seçim ve seçilmeyen kopya için indirilebilir yedek.
+- Yerel PostgreSQL ve iki ayrı Playwright tarayıcı profiliyle doğrulama.
+
 ## 24 Aralık 2026 • Kelime bankası genişletmesi
 
 - Kelime bankası 500’den 2.000’e çıktı. 150 yeni özgün çift dilli bağlam ve kütüphaneye paket filtresi eklendi.

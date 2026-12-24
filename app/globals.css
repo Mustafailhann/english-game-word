@@ -387,3 +387,12 @@ input,select,textarea{padding:10px;font-size:16px}
 }
 .avatar > .pinMark svg { display: block; width: 13px; height: 13px; }
 .shopCollection { align-self: center; }
+
+.cloudConflict {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--amber);
+  border-radius: 10px;
+  padding: 16px;
+}
+.cloudComparison { display: grid; gap: 12px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.cloudComparison > div { min-width: 0; overflow-wrap: anywhere; }

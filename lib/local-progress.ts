@@ -18,6 +18,7 @@ export class ProgressConflict extends Error {
 export function openProgressDB(name = 'AuditQuest') {
   const db = new Dexie(name)
   db.version(1).stores({ profiles: 'id' })
+  db.version(2).stores({ profiles: 'id', cloud: 'id', syncBackups: 'id,savedAt' })
   return db
 }
 
@@ -115,5 +116,6 @@ export function localProgress(db: Dexie, getJournal: () => Journal | null, write
     })
   }
 
-  return { read, save, flushed: () => queue, recoveryCopies }
+  const readCommitted = async () => (await table.get(localId))?.data
+  return { read, readCommitted, save, flushed: () => queue, recoveryCopies }
 }

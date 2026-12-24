@@ -31,3 +31,7 @@ BASE_URL=http://127.0.0.1:3100 npm run e2e
 Playwright ortam değişkeni `CHROMIUM_PATH` verilmezse `/usr/bin/chromium` kullanır. Farklı bir sistemde Chromium’un yolunu tanımla.
 
 [İlerleme ve test durumu](PROGRESS.md) · [Görevler](TASKS.md) · [Mimari](ARCHITECTURE.md) · [Proje metni](PROJECT_SPEC.md)
+
+## Cihazlar arası eşitleme
+
+Supabase seçime bağlıdır. [Kurulum, verinin nasıl korunduğu ve testler](SUPABASE.md).

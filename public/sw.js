@@ -1,4 +1,4 @@
-const CACHE='auditquest-shell-v5'
+const CACHE='auditquest-shell-v6'
 const SHELL=['/','/city.png','/items.png','/shield.svg','/icon-192.png','/icon-512.png','/manifest.webmanifest','/en-us.bin','/en-gb.bin']
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting())))
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('auditquest-shell-')&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()))

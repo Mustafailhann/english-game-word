@@ -53,7 +53,7 @@ test('expanded vocabulary opens offline after a production visit', async ({ page
   await expect(page.getByText(/^2000 kelime/)).toBeVisible()
   await page.waitForFunction(async () => {
     if (!navigator.serviceWorker.controller) return false
-    const cache = await caches.open('auditquest-shell-v5')
+    const cache = await caches.open('auditquest-shell-v6')
     return (await cache.keys()).some(request => request.url.includes('/_next/static/chunks/app/page-'))
   })
   await context.setOffline(true)

@@ -1,2 +1,4 @@
 # Mimari
 Tek adresli Next.js App Router kabuğu, React istemci bileşenleri ve TypeScript alan fonksiyonları. Yerel tek kullanıcı için sunucu hesabı gerekmez. Sabit ders verileri uygulama paketiyle gelir. Kişisel veriler ve devam noktası Dexie üzerinden IndexedDB içinde saklanır. Kart kimlikleri kalıcıdır. Tek bir güncelleme yanıt, kart, görev ve ödül değişikliklerini birlikte işler. FSRS zamanları UTC, çalışma günleri Europe/Istanbul takvimine göre belirlenir. PWA önbelleği kullanıcı kayıtlarından bağımsızdır.
+
+Eşitleme katmanı Supabase Auth ve sürümlü PostgreSQL anlık görüntülerini kullanır. IndexedDB birincil çalışma kaydıdır. Cihazın son eşitlenen anlık görüntüsü, cihaz ve bulut değişikliklerinin kaynağını ayırır. Bir çakışmada kullanıcı seçimi beklenir. Yerel ve bulut yazımlarında eski sürüme karşı işlem içi karşılaştırma yapılır. [Eşitleme ayrıntıları](SUPABASE.md).

@@ -17,3 +17,9 @@ Yedek biçimi version=1. Zod nesne ve tarih doğrulaması yapar. Uygulamadan al�
 Günlük kayıtta isteğe bağlı `missed` ve `recovered` listeleri yanlış çalışılan ve önceki günden düzeltilen kelime kimliklerini tekrar etmeden tutar. Alanı olmayan eski yedekler açılabilir. Sınav hata defteri sabit soru kimliği saklar. Önceki metin tabanlı girdiler aynı sorunun kimliğiyle eşleşir.
 
 Rozet kimlikleri mevcut envantere eklenir. Takılan rozetin alanı isteğe bağlıdır. Haftalık ödül, İstanbul saatine göre pazartesi tarihini içeren tekil işlem anahtarıyla saklanır. Kelime paketleri kullanıcı kaydına kopyalanmaz.
+
+## İsteğe bağlı Supabase eşitlemesi
+
+IndexedDB şema 2, `profiles` tablosunu ve anahtarlarını korur. `cloud` tablosu cihazın bağlı hesabını ve son eşitlenen sürümü tutar. `syncBackups` tablosu çakışmada seçilmeyen tam kopyayı tutar. Notlar ve kayıtlı ilerleme eski şema ile okunabilir.
+
+PostgreSQL’de `auditquest_progress` tablosunun birincil anahtarı hesap kimliği ve sürümdür. RLS ile yalnızca hesabın kendi sürümleri okunabilir. Tarayıcı doğrudan tabloya yazamaz. `save_auditquest_progress` işlemi kullanıcı kimliğini doğrular, beklenen sürümü hesap bazında tek bir işlemde karşılaştırır ve en yeni 20 kopyayı tutar. Aynı sürüme düşen ikinci yazım kabul edilmez. [Kurulum ve çakışma tablosu](SUPABASE.md).

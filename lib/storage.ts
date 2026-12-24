@@ -4,12 +4,13 @@ import {type State,clean,vocabulary} from './engine'
 import type {Word} from '../data/words'
 import { localProgress, openProgressDB } from './local-progress'
 
-const progress = localProgress(openProgressDB(), () => {
+export const profileDB = openProgressDB()
+const progress = localProgress(profileDB, () => {
   try { return typeof window === 'undefined' ? null : window.localStorage }
   catch { return null }
 }, globalThis.crypto.randomUUID(), restore)
 
-export const { read, save, flushed, recoveryCopies } = progress
+export const { read, readCommitted, save, flushed, recoveryCopies } = progress
 const text=z.string().trim().min(1).max(300),id=text.regex(/^(word-|user-)[^/]+$/),nat=z.number().int().nonnegative().finite()
 const word=z.object({id,en:text,tr:text,cat:text,ex:z.string(),translation:z.string(),source:text,verified:z.boolean(),level:text,tags:z.array(text).optional(),collocations:z.array(text).optional(),hint:z.string().optional(),technical:z.string().optional(),technicalTr:z.string().optional(),categories:z.array(text).optional(),senses:z.array(z.object({tr:text,category:text})).optional()}).passthrough()
 const dictionary=<T extends z.ZodTypeAny>(v:T)=>z.record(z.string().refine(k=>!['__proto__','prototype','constructor'].includes(k)),v)
