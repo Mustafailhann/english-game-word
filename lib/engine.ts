@@ -1,5 +1,6 @@
 import {createEmptyCard,fsrs,Rating,type Card} from 'ts-fsrs'
 import {categories,expansionIds,seed,type Word} from '../data/words'
+import {findTerm} from './term'
 export const skills=['Tanıma','Hatırlama','Dinleme','Yazma','Cümle kurma','Telaffuz']
 export const ranks=['IT Intern','Junior IT Specialist','Network Technician','Network Specialist','Security Analyst','Cyber Security Specialist','Junior IT Auditor','IT Auditor','Senior IT Auditor','Audit Manager','Chief Information Security Auditor']
 export const chapters=['Foundation City','Business District','Technology Campus','Network Operations Center','Cyber Defense Center','Banking Technology Center','IT Audit Academy','Governance & Compliance','Professional IT Auditor']
@@ -96,6 +97,12 @@ export function weakWords(s: State, words: Word[], at = Date.now()) {
     .sort((a, b) => b.score - a.score)
     .map(x => x.w)
 }
+/** Pick the richest example sentence containing the exact term for contextual fill-in-the-blank practice. */
+export function contextExample(w: Word): { text: string; tr: string } | null {
+  if (w.technical && findTerm(w.technical, w.en) >= 0) return { text: w.technical, tr: w.technicalTr || w.translation }
+  if (w.ex && findTerm(w.ex, w.en) >= 0) return { text: w.ex, tr: w.translation }
+  return null
+}
 export function newLesson(s:State,words:Word[],origin='Ders',one?:Word){
 const pool=studyPool(s,words),cat=categories[chapterCats[chapter(s)]]
 const missed=new Set(today(s,offset(day(),-1)).missed??[])
@@ -117,15 +124,18 @@ return items.filter(w=>{if(!w.ex)return true;if(seen.has(w.ex))return false;seen
 const daily=pickDistinct(core)
 const focus=fresh.filter(w=>s.words.includes(w)||s.hard.includes(w.id))
 const newBatch=[...new Set([...focus.slice(0,1),...daily.slice(0,2),...relevant.slice(0,1),...daily.slice(2,5),...fresh])]
-const picks=one?[one]:origin==='Tekrar'?reviewPool.slice(0,5):origin==='Zayıf'?weakWords(s,pool).slice(0,size):origin==='Yeni'?newBatch.slice(0,size):origin!=='Ders'?[...new Set([...priority,...fresh,...pool])].filter(w=>w.cat===origin).slice(0,size):[...new Set([...priority.slice(0,Math.max(1,size-2)),...newBatch,...pool])].slice(0,size)
+const contextPool=pickDistinct(pool.filter(w=>contextExample(w)!==null)).sort((a,b)=>Number(Boolean(b.technical))-Number(Boolean(a.technical)))
+const picks=one?[one]:origin==='Tekrar'?reviewPool.slice(0,5):origin==='Zayıf'?weakWords(s,pool).slice(0,size):origin==='Bağlam'?contextPool.slice(0,size):origin==='Yeni'?newBatch.slice(0,size):origin!=='Ders'?[...new Set([...priority,...fresh,...pool])].filter(w=>w.cat===origin).slice(0,size):[...new Set([...priority.slice(0,Math.max(1,size-2)),...newBatch,...pool])].slice(0,size)
 if(!picks.length)return false
 const queue=picks.map(w=>{
+if(origin==='Bağlam')return {id:w.id,mode:4}
 const card=s.cards[w.id]
 if(!card||!card.skills[0][0])return {id:w.id,mode:0}
-const weak=[0,1,3].map(mode=>{const [right,total]=card.skills[mode];return {mode,score:(right+0.5)/(total+1)}}).sort((a,b)=>a.score-b.score)
+const modes=contextExample(w)?[0,1,3,4]:[0,1,3]
+const weak=modes.map(mode=>{const [right,total]=card.skills[mode];return {mode,score:(right+0.5)/(total+1)}}).sort((a,b)=>a.score-b.score)
 return {id:w.id,mode:weak[0].mode}
 })
-if(!one&&picks.length>1)queue.push(...picks.map((w,i)=>({id:w.id,mode:queue[i].mode===3?1:queue[i].mode===1?3:1})))
+if(!one&&origin!=='Bağlam'&&picks.length>1)queue.push(...picks.map((w,i)=>({id:w.id,mode:queue[i].mode===3?1:queue[i].mode===1?3:1})))
 s.lesson={queue,index:0,correct:0,origin,initial:s.xp};return true}
 export function advance(s:State,ok:boolean,skip=false){
 const l=s.lesson;if(!l)return

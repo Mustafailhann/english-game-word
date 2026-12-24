@@ -31,8 +31,8 @@ for(const w of first){assert.deepEqual(s.lesson!.queue.filter(q=>q.id===w.id).ma
 s.prefs.minutes=5;newLesson(s,seed);assert.equal(s.lesson!.queue.length,6)
 })
 import {readings} from '../data/readings'
-test('yedi metinde 35 anlama ve 7 ana fikir sorusu',()=>{
-assert.equal(readings.length,7)
+test('on iki metinde 60 anlama ve 12 ana fikir sorusu',()=>{
+assert.equal(readings.length,12)
 for(const r of readings){
 assert.equal(r.questions.length,6)
 for(const q of r.questions)assert.equal(new Set(q.slice(1)).size,3)
@@ -50,9 +50,9 @@ test('akademi derslerinin kelimeleri kütüphaneye bağlıdır', () => {
   }
 })
 
-test('32 sınav sorusu, dört zorluk, tekil seçenekler ve eski hata defteri', () => {
-  assert.equal(examQuestions.length, 32)
-  assert.equal(new Set(examQuestions.map(q => q.id)).size, 32)
+test('48 sınav sorusu, dört zorluk, tekil seçenekler ve eski hata defteri', () => {
+  assert.equal(examQuestions.length, 48)
+  assert.equal(new Set(examQuestions.map(q => q.id)).size, 48)
   assert.equal(new Set(examQuestions.map(q => q.difficulty)).size, 4)
   assert.equal(new Set(examQuestions.map(q => q.category)).size, 13)
   for (const q of examQuestions) {

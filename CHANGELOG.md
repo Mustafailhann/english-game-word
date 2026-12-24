@@ -1,5 +1,11 @@
 # Sürüm geçmişi
 
+## 25 Aralık 2026 • İçerik genişletmesi, bağlamlı ders ve telaffuz ölçümü
+
+- Sınav bankası 32’den 48 soruya, okuma parçaları 7’den 12’ye (B1–B2 mesleki metinler), mülakat soruları 5’ten 10’a çıkarıldı.
+- Yeni “Bağlam” ders türü (`mode: 4`) eklendi: kelimeler denetim ve iş cümleleri içinde boşluk doldurma olarak çalışılır, yedek/geri yükleme şemasıyla uyumludur.
+- Dil Atölyesi konuşma sekmesine tarayıcı destekli konuşma tanıma ve %0–100 telaffuz eşleşme puanı eklendi (desteklenmeyen tarayıcılarda ses kaydı ve öz değerlendirme korunur).
+
 ## 24 Aralık 2026 • Zayıf nokta analizi ve CI
 
 - İstatistikler sayfasına “Zayıf noktalar ve öneriler” paneli: en zayıf beceri, en zayıf kategori, az keşfedilen hedef alan ve en zayıf kelimeler. Her öneri tek tıkla ilgili derse veya alıştırmaya götürür.

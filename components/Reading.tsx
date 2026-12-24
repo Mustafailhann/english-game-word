@@ -7,7 +7,7 @@ import {Bar,Speak} from './Atoms'
 import {Feedback} from './Learn'
 export function Reading({ui}:{ui:UI}){
 const [index,change]=useState(0)
-return <div className="stack"><label>Okuma parçası<select value={index} onChange={e=>change(+e.target.value)}>{readings.map((r,i)=><option key={r.title} value={i}>{r.level} · {categories[i]} · {r.title}</option>)}</select></label><Passage ui={ui} key={index} index={index}/></div>}
+return <div className="stack"><label>Okuma parçası<select value={index} onChange={e=>change(+e.target.value)}>{readings.map((r,i)=><option key={r.title} value={i}>{r.level} · {('cat' in r&&r.cat)||categories[i]} · {r.title}</option>)}</select></label><Passage ui={ui} key={index} index={index}/></div>}
 function Passage({ui,index}:{ui:UI,index:number}){
 const r=readings[index],[step,next]=useState(0),[score,set]=useState(0),[value,pick]=useState(''),q=r.questions[step],key='reading-'+index
 const [options]=useState(()=>r.questions.map(q=>shuffle(q.slice(1))))
