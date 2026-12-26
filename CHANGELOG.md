@@ -1,5 +1,11 @@
 # Sürüm geçmişi
 
+## 26 Aralık 2026 • Hazırlık skoru, haftalık özet ve seri koruması
+
+- İstatistikler sayfasına **Mülakat ve Denetim Hazırlığı** (%0–100, dört sütun: mesleki kelime, denetim vakaları, akademi, mülakat pratiği) ve **Haftalık Özet** (son 7 gün vs önceki 7 gün) panelleri eklendi.
+- Ana sayfada dünkü seri bugün risk altındaysa **Serini koru** uyarısı ve hızlı tekrar bağlantısı gösterilir.
+- Profil sayfasına tarayıcı bildirim izni ve test bildirimi kartı eklendi.
+
 ## 25 Aralık 2026 • İçerik genişletmesi, bağlamlı ders ve telaffuz ölçümü
 
 - Sınav bankası 32’den 48 soruya, okuma parçaları 7’den 12’ye (B1–B2 mesleki metinler), mülakat soruları 5’ten 10’a çıkarıldı.

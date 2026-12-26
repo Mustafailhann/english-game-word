@@ -5,6 +5,7 @@ import type {UI} from '@/lib/ui'
 import {categories} from '@/data/words'
 import {Art,Bar,Modal,Speak} from './Atoms'
 import {WeeklyEvent} from './Collection'
+import {StreakBanner} from './Motivation'
 export function Hero({ui}:{ui:UI}){
 const {s,start,go}=ui,c=chapter(s),progress=Math.min(10,s.lessons-c*10)
 return <section className="hero">
@@ -32,7 +33,7 @@ const dailyWords=words.filter(w=>w.cat===s.prefs.career||s.prefs.interests.inclu
 const age=Math.max(0,Math.floor((Date.parse(day())-Date.parse(s.created??day()))/86400000))
 const word=(age===0?words.find(w=>w.id==='word-access'):dailyWords[age%dailyWords.length])??words[age%words.length]
 const quick=[{label:'Kelime Öğren',sub:a.words+' / '+s.prefs.target+' kelime',icon:Layers3,action:()=>ui.start('Yeni')},{label:'Akıllı Tekrar',sub:pending+' kelime hazır',icon:RotateCcw,action:()=>go('review')},{label:'Mini Oyunlar',sub:'Oynamaya başla',icon:Gamepad2,action:()=>go('games')},{label:'Dinleme',sub:'Sesli alıştırma',icon:Headphones,action:()=>go('practice')}]
-return <div className="dashboard stack"><Hero ui={ui}/>
+return <div className="dashboard stack"><Hero ui={ui}/><StreakBanner ui={ui}/>
 <div className="quick">{quick.map(({label,sub,icon:Icon,action})=><button key={label} onClick={action}><span className="tile"><Icon size={23}/></span><div><b>{label}</b><small>{sub}</small></div><ChevronRight className="chev" size={17}/></button>)}</div>
 <div className="split"><QuestPanel ui={ui}/>
 {word&&<section className="panel daily stack"><div className="between"><h2><BookOpen className="mint"/>Günün Kelimesi</h2><button className="icon" title="Favori" aria-label="Favori" onClick={()=>ui.update(t=>{t.favorite=t.favorite.includes(word.id)?t.favorite.filter(id=>id!==word.id):[...t.favorite,word.id]})}><Star size={21} fill={s.favorite.includes(word.id)?'#ffc34e':'none'}/></button></div>

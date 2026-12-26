@@ -6,6 +6,7 @@ import type {UI} from '@/lib/ui'
 import {download,flushed,recoveryCopies,restore} from '@/lib/storage'
 import {Art,Modal,Toggle} from './Atoms'
 import {CloudSettings} from './CloudSettings'
+import {NotificationCard} from './Motivation'
 import type {CloudSync} from '@/lib/use-cloud-sync'
 export function PreferencesForm({ui,done}:{ui:UI,done?:()=>void}){
 const [p,set]=useState(ui.s.prefs)
@@ -25,6 +26,7 @@ const save=()=>download('auditquest-'+day()+'.json',JSON.stringify(s,null,2))
 return <div className="split"><section className="panel stack"><h2><Settings2/>Kişisel Tercihler</h2><PreferencesForm key={JSON.stringify(s.prefs)} ui={ui}/></section>
 <div className="stack"><section className="panel stack"><div className="row"><Art n={6} size={70}/><div><h2>{s.prefs.name}</h2><p>Seviye {level(s)} · {rank(s)}</p></div></div><button className="ghost" onClick={()=>go('shop')}>Karakter ve Mağaza</button><button className="ghost" onClick={()=>go('placement')}>Seviye Belirleme Testi</button></section>
 <CloudSettings cloud={cloud} profile={s}/>
+<NotificationCard ui={ui}/>
 <section className="panel stack"><h2>Veri ve Yedekleme</h2><p>Bu tarayıcıda ilerlemenin yerel bir kopyası var. Site verilerini temizlersen kayıtların silinebilir. Düzenli yedek al.</p><button className="primary" onClick={save}><Download size={18}/>JSON Yedeği Al</button><label className="ghost file"><Upload size={18}/>Yedeği Geri Yükle<input type="file" accept=".json" onChange={async e=>{const f=e.target.files?.[0];e.target.value='';if(f)try{setBackup(restore(await f.text()))}catch{ui.toast('Yedek geçersiz. Mevcut verilerin korunuyor.')}}}/></label></section>
 {copies.length>0&&<section className="panel stack"><h2>Kaydedilemeyen sekme kopyaları</h2><p>Bir kayıt çakışması yaşandıysa her kopyayı yedek olarak inceleyebilirsin.</p>{copies.map((copy,i)=><button key={i} className="ghost" onClick={()=>download('auditquest-sekme-'+copy.revision+'.json',JSON.stringify(copy.data,null,2))}><Download size={18}/>{copy.data.prefs.name} · {copy.data.xp} XP · Kopyayı İndir</button>)}</section>}
 <section className="panel stack"><h2>Ana ekrana ekle</h2><p>iPhone’da Safari paylaşım menüsünden “Ana Ekrana Ekle” seçeneğini kullan. Çevrimdışı çalışma için üretim sürümünü önce çevrimiçi aç.</p></section></div>
