@@ -125,7 +125,8 @@ const daily=pickDistinct(core)
 const focus=fresh.filter(w=>s.words.includes(w)||s.hard.includes(w.id))
 const newBatch=[...new Set([...focus.slice(0,1),...daily.slice(0,2),...relevant.slice(0,1),...daily.slice(2,5),...fresh])]
 const contextPool=pickDistinct(pool.filter(w=>contextExample(w)!==null)).sort((a,b)=>Number(Boolean(b.technical))-Number(Boolean(a.technical)))
-const picks=one?[one]:origin==='Tekrar'?reviewPool.slice(0,5):origin==='Zayıf'?weakWords(s,pool).slice(0,size):origin==='Bağlam'?contextPool.slice(0,size):origin==='Yeni'?newBatch.slice(0,size):origin!=='Ders'?[...new Set([...priority,...fresh,...pool])].filter(w=>w.cat===origin).slice(0,size):[...new Set([...priority.slice(0,Math.max(1,size-2)),...newBatch,...pool])].slice(0,size)
+const personalPool=pool.filter(w=>w.source==='Kişisel')
+const picks=one?[one]:origin==='Tekrar'?reviewPool.slice(0,5):origin==='Zayıf'?weakWords(s,pool).slice(0,size):origin==='Bağlam'?contextPool.slice(0,size):origin==='Kişisel'?personalPool.slice(0,size):origin==='Yeni'?newBatch.slice(0,size):origin!=='Ders'?[...new Set([...priority,...fresh,...pool])].filter(w=>w.cat===origin).slice(0,size):[...new Set([...priority.slice(0,Math.max(1,size-2)),...newBatch,...pool])].slice(0,size)
 if(!picks.length)return false
 const queue=picks.map(w=>{
 if(origin==='Bağlam')return {id:w.id,mode:4}

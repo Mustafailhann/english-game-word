@@ -1,5 +1,15 @@
 # Sürüm geçmişi
 
+## 27 Aralık 2026 • Faz 2: Akıcılık Stüdyosu ve AI / YouTube Kelime İçe Aktarma
+
+- Dil Atölyesi’ne **Akıcılık** sekmesi eklendi:
+  - **Gölgeleme (Shadowing):** öbek vurgulu karaoke görünümü, `0.75× → 1.0× → 1.15×` hız basamakları ve eşzamanlı ses kaydı.
+  - **4/3/2 Akıcılık Konuşması:** aynı denetim/mülakat konusunu `90 sn → 60 sn → 45 sn` kısalan sürelerde üç tur anlatma zamanlayıcısı ve XP ödülü.
+  - Tamamlanan akıcılık turları Paul Nation 4×%25 pusulasındaki **Akıcılık Geliştirme** koluna doğrudan işlenir.
+- Kütüphane’ye **AI / YouTube’dan İçe Aktar** aracı eklendi:
+  - YouTube videolarından Gemini ile kelime çıkarmak için tek tıkla kopyalanabilir hazır komut.
+  - JSON kod bloğu, Markdown tablo, madde/numaralı liste veya CSV çıktısını otomatik ayrıştıran akıllı motor, canlı önizleme, video etiketi ve **Ekle ve Hemen Çalış** akışı.
+
 ## 27 Aralık 2026 • Faz 1: 4×%25 Öğrenme Dengesi ve i+1 Akıllı Okuma
 
 - İstatistikler sayfasına **Paul Nation 4×%25 Öğrenme Dengesi** pusulası (Anlam Odaklı Girdi, Anlam Odaklı Çıktı, Dil Odaklı Çalışma, Akıcılık Geliştirme) ve tek tıkla eksik kolu güçlendirme yönlendirmesi eklendi.

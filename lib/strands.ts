@@ -60,11 +60,12 @@ export function fourStrands(s: State): FourStrandsReport {
   const languagePoints = recognitionReps + contextReps * 2
 
   const gamesPlayed = count(days.map(d => d.games))
+  const fluencyDrills = (s.bests['fluency:shadowing'] ?? 0) + (s.bests['fluency:432'] ?? 0) * 2
   const fastCards = cards.filter(r => {
     const attempts = r.correct + r.wrong
     return r.correct >= 2 && !r.lastBad && attempts > 0 && r.ms / attempts <= 4500
   }).length
-  const fluencyPoints = gamesPlayed * 3 + fastCards * 2
+  const fluencyPoints = gamesPlayed * 3 + fluencyDrills * 3 + fastCards * 2
 
   const raw: {
     id: StrandId
