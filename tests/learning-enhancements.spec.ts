@@ -39,10 +39,10 @@ test('contextual learning, expanded content, and pronunciation scoring work in U
   await page.goto('/#exam')
   await expect(page.getByText('48 özgün soru.')).toBeVisible()
 
-  // 3. Expanded readings (12 passages) and pronunciation scoring
+  // 3. Expanded readings (16 passages) and pronunciation scoring
   await page.goto('/#practice')
   await page.getByRole('button', { name: 'Okuma', exact: true }).click()
-  await expect(page.locator('select option')).toHaveCount(12)
+  await expect(page.locator('select option')).toHaveCount(16)
 
   await page.getByRole('button', { name: 'Konuşma', exact: true }).click()
   await page.getByRole('button', { name: 'Telaffuzu Ölç' }).click()

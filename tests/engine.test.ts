@@ -31,8 +31,8 @@ for(const w of first){assert.deepEqual(s.lesson!.queue.filter(q=>q.id===w.id).ma
 s.prefs.minutes=5;newLesson(s,seed);assert.equal(s.lesson!.queue.length,6)
 })
 import {readings} from '../data/readings'
-test('on iki metinde 60 anlama ve 12 ana fikir sorusu',()=>{
-assert.equal(readings.length,12)
+test('on altı metinde 80 anlama ve 16 ana fikir sorusu',()=>{
+assert.equal(readings.length,16)
 for(const r of readings){
 assert.equal(r.questions.length,6)
 for(const q of r.questions)assert.equal(new Set(q.slice(1)).size,3)

@@ -8,16 +8,17 @@ import {CoachButton} from './CoachPanel'
 import {Feedback} from './Learn'
 import {Reading} from './Reading'
 import {FluencyStudio} from './Fluency'
+import {MediaLab} from './MediaLab'
 import {ToneStudio} from './ToneStudio'
-const tasks=['Dinleme','Konuşma','Okuma','Yazma','Akıcılık','Kurumsal Ton']
-const prompts=['Bugün yaptığın bir şeyi anlat.','Bir teknik destek e-postası yaz.','Bir pozisyona başvur.','Denetim kanıtı talep et.','Kısa bir bulgu yaz.','Yönetim için düzeltme önerisi hazırla.','Bir yönetici özeti yaz.']
+const tasks=['Dinleme','Konuşma','Okuma','Yazma','Akıcılık','Dizi & YouTube','Kurumsal Ton']
+const prompts=['Bugün yaptığın bir şeyi anlat.','Son izlediğin bir dizi, film veya YouTube videosunu arkadaşına öner.','Hafta sonu planını veya yaşadığın eğlenceli bir anıyı anlat.','Bir teknik destek e-postası yaz.','Bir pozisyona başvur.','Denetim kanıtı talep et.','Kısa bir bulgu yaz.','Yönetim için düzeltme önerisi hazırla.','Bir yönetici özeti yaz.']
 export function Practice({ui}:{ui:UI}){
 const [tab,select]=useState(0),[pos,next]=useState(0),[sub,show]=useState(false),[speed,rate]=useState(ui.s.prefs.speed),[value,write]=useState(''),[ok,mark]=useState<boolean>(),[start,reset]=useState(Date.now),[list]=useState(()=>{const seen=new Set();return studyPool(ui.s,ui.words).filter(w=>{if(!w.ex||seen.has(w.ex))return false;seen.add(w.ex);return true})})
 const w=list[pos%list.length]
 if(!w)return <p>Örnek cümlesi olan kelime bulunamadı.</p>
 function advance(){next(pos+1);write('');show(false);mark(undefined);reset(Date.now())}
 return <div className="stack focus"><div className="row wrap">{tasks.map((x,i)=><Toggle key={x} active={i===tab} onClick={()=>{select(i);write('');show(false);mark(undefined);reset(Date.now())}}>{x}</Toggle>)}</div><div className="panel stack">
-{tab===2?<Reading ui={ui}/>:tab===3?<Writing ui={ui}/>:tab===4?<FluencyStudio ui={ui}/>:tab===5?<ToneStudio ui={ui}/>:<><div className="between"><span className="tag">{w.cat}</span><select aria-label="Hız" value={speed} onChange={e=>rate(+e.target.value)}>{[.5,.75,1,1.25].map(x=><option key={x} value={x}>{x}×</option>)}</select></div>
+{tab===2?<Reading ui={ui}/>:tab===3?<Writing ui={ui}/>:tab===4?<FluencyStudio ui={ui}/>:tab===5?<MediaLab ui={ui}/>:tab===6?<ToneStudio ui={ui}/>:<><div className="between"><span className="tag">{w.cat}</span><select aria-label="Hız" value={speed} onChange={e=>rate(+e.target.value)}>{[.5,.75,1,1.25].map(x=><option key={x} value={x}>{x}×</option>)}</select></div>
 {<button className="ghost" onClick={()=>ui.speak(w.ex,speed)}><Volume2/>Cümleyi Dinle</button>}
 {tab===0?<><button className="textLink" onClick={()=>show(!sub)}>Altyazıyı {sub?'kapat':'aç'}</button>{sub&&<div className="example">{w.ex}</div>}{ok===undefined?<form className="stack" onSubmit={e=>{e.preventDefault();const right=clean(value)===clean(w.ex);mark(right);ui.update(t=>answer(t,w,2,right,sub,Date.now()-start))}}><input placeholder="Duyduğun cümleyi yaz" required value={value} onChange={e=>write(e.target.value)}/><button className="primary">Kontrol Et</button></form>:<Feedback ok={ok} expected={w.ex} detail={w.translation} next={advance}/>}</>:tab===1?<><h2>{w.ex}</h2><p>{w.translation}</p><Recorder key={w.id} ui={ui} expected={w.ex} grade={right=>{ui.update(t=>answer(t,w,5,right,false,Date.now()-start));advance()}}/></>:null}
 <button className="textLink" onClick={advance}>Sonraki cümle</button></>}

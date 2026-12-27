@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { FastForward, Mic, Play, RotateCcw, Square, Timer, Volume2 } from 'lucide-react'
+import { everydaySpeakingTopics } from '@/data/everyday'
 import { interviewQuestions } from '@/data/interviews'
 import { answer, day, grant, studyPool } from '@/lib/engine'
 import { sentenceParts } from '@/lib/term'
@@ -47,7 +48,8 @@ export function FluencyStudio({ ui }: { ui: UI }) {
 }
 
 function ShadowingView({ ui }: { ui: UI }) {
-  const [list] = useState(() => {
+  const [scope, setScope] = useState<'all' | 'daily' | 'pro'>('all')
+  const [allWords] = useState(() => {
     const seen = new Set<string>()
     return studyPool(ui.s, ui.words).filter(w => {
       const sentence = w.technical || w.ex
@@ -56,6 +58,11 @@ function ShadowingView({ ui }: { ui: UI }) {
       return true
     })
   })
+  const list = useMemo(() => {
+    if (scope === 'daily') return allWords.filter(w => w.cat === 'Günlük İngilizce' || w.cat === 'YouTube')
+    if (scope === 'pro') return allWords.filter(w => w.cat !== 'Günlük İngilizce' && w.cat !== 'YouTube')
+    return allWords
+  }, [allWords, scope])
   const [pos, setPos] = useState(0)
   const [speedIndex, setSpeedIndex] = useState(0)
   const [doneSpeeds, setDoneSpeeds] = useState<number[]>([])
@@ -162,6 +169,13 @@ function ShadowingView({ ui }: { ui: UI }) {
         <span className="tag">{word.cat} · Gölgeleme</span>
         <small>Tamamlanan hızlar: {doneSpeeds.length}/3</small>
       </div>
+      <div className="row wrap">
+        {([['all', 'Tümü'], ['daily', 'Günlük / Medya'], ['pro', 'Mesleki']] as const).map(([key, label]) => (
+          <Toggle key={key} active={scope === key} onClick={() => { clearHighlight(); setScope(key); setPos(0); setDoneSpeeds([]) }}>
+            {label}
+          </Toggle>
+        ))}
+      </div>
       <p>Sesi başlat ve yarım saniye gecikmeyle eşzamanlı tekrar et. Ritmi oturttukça hızı artır.</p>
       <div className="row wrap">
         {SHADOW_SPEEDS.map((s, i) => (
@@ -211,6 +225,8 @@ function ShadowingView({ ui }: { ui: UI }) {
 }
 
 function FourThreeTwoView({ ui }: { ui: UI }) {
+  const [track, setTrack] = useState<'daily' | 'audit'>('daily')
+  const topics = track === 'daily' ? everydaySpeakingTopics : interviewQuestions
   const [promptIndex, setPromptIndex] = useState(0)
   const [round, setRound] = useState(0)
   const [running, setRunning] = useState(false)
@@ -218,7 +234,7 @@ function FourThreeTwoView({ ui }: { ui: UI }) {
   const [completedRounds, setCompletedRounds] = useState<number[]>([])
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
-  const prompt = interviewQuestions[promptIndex]
+  const prompt = topics[promptIndex % topics.length]
   const currentRound = ROUNDS_432[round]
 
   useEffect(() => () => { if (intervalRef.current) clearInterval(intervalRef.current) }, [])
@@ -283,10 +299,18 @@ function FourThreeTwoView({ ui }: { ui: UI }) {
 
   return (
     <div className="stack">
+      <div className="row wrap">
+        <Toggle active={track === 'daily'} onClick={() => { stopTimer(); setTrack('daily'); setPromptIndex(0); setRound(0); setRemaining(ROUNDS_432[0].seconds); setCompletedRounds([]) }}>
+          Günlük & Medya ({everydaySpeakingTopics.length})
+        </Toggle>
+        <Toggle active={track === 'audit'} onClick={() => { stopTimer(); setTrack('audit'); setPromptIndex(0); setRound(0); setRemaining(ROUNDS_432[0].seconds); setCompletedRounds([]) }}>
+          Mülakat & Denetim ({interviewQuestions.length})
+        </Toggle>
+      </div>
       <label>
         Konuşma konusu
         <select value={promptIndex} onChange={e => selectPrompt(Number(e.target.value))}>
-          {interviewQuestions.map((q, i) => <option key={q.id} value={i}>{q.title}</option>)}
+          {topics.map((q, i) => <option key={q.id} value={i}>{q.title}</option>)}
         </select>
       </label>
       <div className="example stack">

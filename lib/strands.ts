@@ -46,7 +46,8 @@ export function fourStrands(s: State): FourStrandsReport {
       .map(([, v]) => v),
   )
   const academyDone = Object.keys(s.bests).filter(k => k.startsWith('academy:') && s.bests[k] > 0).length
-  const inputPoints = listenReps * 2 + readingScore + academyDone * 3
+  const mediaListening = Object.keys(s.bests).filter(k => k.startsWith('media:cs:') && s.bests[k] > 0).length
+  const inputPoints = listenReps * 2 + readingScore + academyDone * 3 + mediaListening * 2
 
   const writeReps = count(cards.map(r => r.skills[3]?.[1] ?? 0))
   const speakReps = count(cards.map(r => r.skills[5]?.[1] ?? 0))
@@ -60,7 +61,8 @@ export function fourStrands(s: State): FourStrandsReport {
   const recognitionReps = count(cards.map(r => (r.skills[0]?.[1] ?? 0) + (r.skills[1]?.[1] ?? 0)))
   const contextReps = count(cards.map(r => r.skills[4]?.[1] ?? 0))
   const chunkSolved = Object.keys(s.bests).filter(k => k.startsWith('chunk:') && s.bests[k] > 0).length
-  const languagePoints = recognitionReps + contextReps * 2 + chunkSolved * 2
+  const mediaPhrases = Object.keys(s.bests).filter(k => k.startsWith('media:pv:') && s.bests[k] > 0).length
+  const languagePoints = recognitionReps + contextReps * 2 + chunkSolved * 2 + mediaPhrases * 2
 
   const gamesPlayed = count(days.map(d => d.games))
   const fluencyDrills = (s.bests['fluency:shadowing'] ?? 0) + (s.bests['fluency:432'] ?? 0) * 2

@@ -1,5 +1,13 @@
 # Sürüm geçmişi
 
+## 27 Aralık 2026 • Günlük & Medya İngilizcesi (Dizi, Film ve YouTube Kulağı)
+
+- Dil Atölyesi’ne **Dizi & YouTube** sekmesi eklendi:
+  - **Hızlı Konuşma & Kısaltmalar (16 kalıp):** *gonna, wanna, gotta, dunno, kinda, sorta, outta, lemme, gimme, whatcha, gotcha, shoulda/coulda/woulda, didja, ’cause* için doğal hızda (`1.0× / 1.15×`) kulak eğitimi, altyazı gizleme ve ses birleşimi açıklamaları (+15 XP).
+  - **Dizi & YouTube Deyimleri (24 ifade):** *figure out, end up, turn out, hang out, catch up, run into, freak out, pull off, get the hang of, no big deal* vb. için diyalog boşluk doldurma ve tek tıkla **FSRS Desteme Ekle** (+15 XP).
+- Okuma parçaları 12’den **16**’ya çıkarıldı: 4 yeni günlük yaşam, film gecesi, YouTube üretimi, kafe sohbeti ve podcast metni eklendi.
+- **Akıcılık Stüdyosu**’na günlük modlar eklendi: 4/3/2 konuşmasında **Günlük & Medya (6 konu)** ve gölgelemede **Günlük / Medya** filtresi.
+
 ## 27 Aralık 2026 • Faz 4 & 5: Dallanan Denetim Simülatörü ve AI Yazma/Mülakat Koçu
 
 - **Dallanan Denetim Simülatörü (`/#cases`):** 4 çok turlu toplantı ve e-posta itiraz senaryosu (*Eski Yönetici Hesabına İtiraz*, *Kritik Yama ve Değişiklik Dondurma*, *Acil Durum Admin Kullanımı*, *Gece Yarısı Mutabakat Farkı*). Seçilen yanıt karşı tarafın tepkisini değiştirir; tur sonunda **Teknik Doğruluk**, **İngilizce Netliği** ve **Kurumsal Nezaket** karnesi ile 60 XP verir.
