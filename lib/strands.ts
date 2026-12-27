@@ -53,11 +53,13 @@ export function fourStrands(s: State): FourStrandsReport {
   const casesDone = Object.keys(s.cases).length
   const draftsCount = Object.values(s.notes).filter(text => text.trim().length >= 20).length
   const interviewChecks = Object.keys(s.bests).filter(k => k.startsWith('interview:') && s.bests[k] > 0).length
-  const outputPoints = writeReps + speakReps * 2 + casesDone * 3 + draftsCount * 2 + interviewChecks
+  const toneSolved = Object.keys(s.bests).filter(k => k.startsWith('tone:') && s.bests[k] > 0).length
+  const outputPoints = writeReps + speakReps * 2 + casesDone * 3 + draftsCount * 2 + interviewChecks + toneSolved * 2
 
   const recognitionReps = count(cards.map(r => (r.skills[0]?.[1] ?? 0) + (r.skills[1]?.[1] ?? 0)))
   const contextReps = count(cards.map(r => r.skills[4]?.[1] ?? 0))
-  const languagePoints = recognitionReps + contextReps * 2
+  const chunkSolved = Object.keys(s.bests).filter(k => k.startsWith('chunk:') && s.bests[k] > 0).length
+  const languagePoints = recognitionReps + contextReps * 2 + chunkSolved * 2
 
   const gamesPlayed = count(days.map(d => d.games))
   const fluencyDrills = (s.bests['fluency:shadowing'] ?? 0) + (s.bests['fluency:432'] ?? 0) * 2

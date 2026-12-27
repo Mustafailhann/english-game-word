@@ -1,5 +1,12 @@
 # Sürüm geçmişi
 
+## 27 Aralık 2026 • Faz 3: Kurumsal Ton ve Kalıp Öbekleri Stüdyosu
+
+- Dil Atölyesi’ne **Kurumsal Ton** sekmesi eklendi:
+  - **Diplomatik Ton Dönüştürücü:** 12 gerçek BT denetimi/bankacılık senaryosunda sert/amatör ifadeyi kurumsal denetim İngilizcesine dönüştürme, pragmatik Türkçe açıklama ve öne çıkan kalıplar (+25 XP).
+  - **Kalıp Öbekleri (Lexical Approach):** 24 yüksek frekanslı denetim ve iş kalıbı (*segregation of duties*, *dated evidence*, *compensating control*, *within the agreed SLA* vb.) için boşluk doldurma ve sesli tekrar alıştırması (+15 XP).
+  - Tamamlanan ton ve kalıp alıştırmaları Paul Nation 4×%25 dengesine otomatik işlenir.
+
 ## 27 Aralık 2026 • Faz 2: Akıcılık Stüdyosu ve AI / YouTube Kelime İçe Aktarma
 
 - Dil Atölyesi’ne **Akıcılık** sekmesi eklendi:
