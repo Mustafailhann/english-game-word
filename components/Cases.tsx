@@ -3,11 +3,13 @@ import {FileSearch,ShieldCheck} from 'lucide-react'
 import {cases} from '@/data/cases'
 import {finishCase,shuffle} from '@/lib/engine'
 import type {UI} from '@/lib/ui'
-import {Art,Bar} from './Atoms'
+import {Art,Bar,Toggle} from './Atoms'
+import {CoachButton} from './CoachPanel'
 import {Feedback} from './Learn'
+import {SimulationList} from './Simulations'
 export function Cases({ui}:{ui:UI}){
-const {s,update}=ui,d=s.caseDraft,[id,open]=useState<number>(),[result,setResult]=useState<number>()
-if(id===undefined)return <div className="stack"><p>Kurgusal bir bankada BT denetçisisin. Kanıtları incele, riski belirle ve uygulanabilir bir öneri seç.</p><div className="cardGrid">{cases.map((c,i)=><button key={c.title} className="panel stack gameCard" onClick={()=>{if(d&&d.id!==i&&!confirm('Devam eden vakanın yerine bu vaka başlatılsın mı?'))return;if(!d||d.id!==i)update(t=>{t.caseDraft={id:i,index:0,score:0}});open(i)}}><Art n={5} size={74}/><span className="tag">{c.level}</span><h2>{c.title}</h2><p>{c.brief}</p><small>{d?.id===i?'Devam et · '+d.index+'/4':Object.hasOwn(s.cases,i)?'Tekrar çöz · Rekor '+s.cases[i]+'/4':'Vakayı aç · 100 XP'}</small></button>)}</div></div>
+const {s,update}=ui,d=s.caseDraft,[id,open]=useState<number>(),[result,setResult]=useState<number>(),[tab,setTab]=useState<'cases'|'sim'>('cases')
+if(id===undefined)return <div className="stack"><div className="row wrap"><Toggle active={tab==='cases'} onClick={()=>setTab('cases')}>Klasik Vakalar ({cases.length})</Toggle><Toggle active={tab==='sim'} onClick={()=>setTab('sim')}>Dallanan Toplantı Simülasyonu (4)</Toggle></div>{tab==='sim'?<SimulationList ui={ui}/>:<><p>Kurgusal bir bankada BT denetçisisin. Kanıtları incele, riski belirle ve uygulanabilir bir öneri seç.</p><div className="cardGrid">{cases.map((c,i)=><button key={c.title} className="panel stack gameCard" onClick={()=>{if(d&&d.id!==i&&!confirm('Devam eden vakanın yerine bu vaka başlatılsın mı?'))return;if(!d||d.id!==i)update(t=>{t.caseDraft={id:i,index:0,score:0}});open(i)}}><Art n={5} size={74}/><span className="tag">{c.level}</span><h2>{c.title}</h2><p>{c.brief}</p><small>{d?.id===i?'Devam et · '+d.index+'/4':Object.hasOwn(s.cases,i)?'Tekrar çöz · Rekor '+s.cases[i]+'/4':'Vakayı aç · 100 XP'}</small></button>)}</div></>}</div>
 const c=cases[id]
 if(result!==undefined)return <div className="panel focus stack"><h2><ShieldCheck className="mint"/>Vaka tamamlandı · {result}/4</h2><p>{c.questions[2][1]}</p><p>{c.questions[3][1]}</p>{id>=3&&<Report ui={ui} id={id}/>}<h3>Vakanın kelimeleri</h3>{c.vocab.map(en=>{const w=ui.words.find(w=>w.en===en);return w&&<button key={en} className="listRow" onClick={()=>ui.inspect(w)}><b>{en}</b><span>{w.tr}</span></button>})}<button className="primary" onClick={()=>ui.go('stats')}>Gelişimimi Gör</button><button className="ghost" onClick={()=>{open(undefined);setResult(undefined)}}>Vakalara Dön</button></div>
 if(!d||!c.questions[d.index])return null
@@ -23,5 +25,6 @@ function Report({ui,id}:{ui:UI,id:number}){
  return <div className="stack"><h3>İngilizce rapor atölyesi</h3><select aria-label="Rapor bölümü" value={part} onChange={e=>select(+e.target.value)}>{labels.map((s,i)=><option key={s} value={i}>{s}</option>)}</select>
  <textarea aria-label={labels[part]} rows={5} value={ui.s.notes[key]||''} placeholder={['There is a risk that…','The current process does not…','Could you provide…','We found that…','We recommend that…','Dear Manager,'][part]} onChange={e=>ui.update(t=>{t.notes[key]=e.target.value})}/>
  <small>Taslağın bu cihazda saklanır. E-posta gönderilmez.</small>
- <button className="ghost" disabled={!ui.s.notes[key]} onClick={()=>ui.speak(ui.s.notes[key])}>Taslağı Dinle</button></div>
+ <button className="ghost" disabled={!ui.s.notes[key]} onClick={()=>ui.speak(ui.s.notes[key])}>Taslağı Dinle</button>
+ <CoachButton ui={ui} mode="report" prompt={labels[part]+' ('+cases[id].en+')'} draft={ui.s.notes[key]||''} context={cases[id].background}/></div>
 }

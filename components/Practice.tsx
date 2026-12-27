@@ -4,6 +4,7 @@ import {answer,clean,studyPool} from '@/lib/engine'
 import {scorePronunciation,type PronunciationResult} from '@/lib/pronunciation'
 import type {UI} from '@/lib/ui'
 import {Toggle} from './Atoms'
+import {CoachButton} from './CoachPanel'
 import {Feedback} from './Learn'
 import {Reading} from './Reading'
 import {FluencyStudio} from './Fluency'
@@ -22,7 +23,7 @@ return <div className="stack focus"><div className="row wrap">{tasks.map((x,i)=>
 <button className="textLink" onClick={advance}>Sonraki cümle</button></>}
 </div></div>}
 function Writing({ui}:{ui:UI}){const [k,set]=useState(0)
-return <><label>Yazma görevi<select value={k} onChange={e=>set(+e.target.value)}>{prompts.map((p,i)=><option key={p} value={i}>{p}</option>)}</select></label><textarea rows={9} placeholder="İngilizce taslağını yaz…" value={ui.s.notes[k]??''} onChange={e=>ui.update(t=>{t.notes[k]=e.target.value})}/><small>Bu taslak cihazına otomatik kaydedilir.</small><button className="ghost" disabled={!ui.s.notes[k]} onClick={()=>ui.speak(ui.s.notes[k])}>Taslağı Dinle</button></>}
+return <><label>Yazma görevi<select value={k} onChange={e=>set(+e.target.value)}>{prompts.map((p,i)=><option key={p} value={i}>{p}</option>)}</select></label><textarea rows={9} placeholder="İngilizce taslağını yaz…" value={ui.s.notes[k]??''} onChange={e=>ui.update(t=>{t.notes[k]=e.target.value})}/><small>Bu taslak cihazına otomatik kaydedilir.</small><button className="ghost" disabled={!ui.s.notes[k]} onClick={()=>ui.speak(ui.s.notes[k])}>Taslağı Dinle</button><CoachButton key={k} ui={ui} mode="writing" prompt={prompts[k]} draft={ui.s.notes[k]??''}/></>}
 type SpeechRec={lang:string,interimResults:boolean,maxAlternatives:number,onresult:((e:{results:ArrayLike<ArrayLike<{transcript:string}>>})=>void)|null,onerror:(()=>void)|null,onend:(()=>void)|null,start:()=>void,stop:()=>void}
 type SpeechWindow=Window&{SpeechRecognition?:new()=>SpeechRec,webkitSpeechRecognition?:new()=>SpeechRec}
 

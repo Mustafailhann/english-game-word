@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { interviewQuestions } from '@/data/interviews'
 import type { UI } from '@/lib/ui'
 import { Speak } from './Atoms'
+import { CoachButton } from './CoachPanel'
 
 export function Interview({ ui, close }: { ui: UI; close: () => void }) {
   const [index, select] = useState(0)
@@ -34,6 +35,7 @@ export function Interview({ ui, close }: { ui: UI; close: () => void }) {
         <button className="ghost" disabled={!ui.s.notes[key]} onClick={() => ui.speak(ui.s.notes[key])}>Yanıtımı Dinle</button>
         <button className="ghost" onClick={() => reveal(!revealed)}>{revealed ? 'Örnek Yanıtı Gizle' : 'Örnek Yanıtı Göster'}</button>
       </div>
+      <CoachButton key={key} ui={ui} mode="interview" prompt={question.question} draft={ui.s.notes[key] ?? ''} context={question.example} />
       {revealed && <div className="example row">
         <div lang="en">{question.example}</div>
         <Speak ui={ui} value={question.example} />

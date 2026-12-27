@@ -1,5 +1,12 @@
 # Sürüm geçmişi
 
+## 27 Aralık 2026 • Faz 4 & 5: Dallanan Denetim Simülatörü ve AI Yazma/Mülakat Koçu
+
+- **Dallanan Denetim Simülatörü (`/#cases`):** 4 çok turlu toplantı ve e-posta itiraz senaryosu (*Eski Yönetici Hesabına İtiraz*, *Kritik Yama ve Değişiklik Dondurma*, *Acil Durum Admin Kullanımı*, *Gece Yarısı Mutabakat Farkı*). Seçilen yanıt karşı tarafın tepkisini değiştirir; tur sonunda **Teknik Doğruluk**, **İngilizce Netliği** ve **Kurumsal Nezaket** karnesi ile 60 XP verir.
+- **İsteğe Bağlı AI Yazma & Mülakat Koçu (`/api/coach`):** Mülakat, Yazma ve Vaka Rapor Atölyesi’nde tek tıkla değerlendirme, 3 eksenli puanlama, Kıdemli Denetçi yeniden yazımı ve canlı İngilizce takip sorusu.
+  - Sunucuda `GEMINI_API_KEY` veya Profil’de isteğe bağlı yerel anahtar varsa düşük maliyetli `gemini-2.5-flash-lite` ile çalışır.
+  - Anahtar yokken veya çevrimdışıyken yerel rubrik değerlendiricisine otomatik düşerek temel deneyimi korur.
+
 ## 27 Aralık 2026 • Faz 3: Kurumsal Ton ve Kalıp Öbekleri Stüdyosu
 
 - Dil Atölyesi’ne **Kurumsal Ton** sekmesi eklendi:
