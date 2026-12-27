@@ -38,5 +38,5 @@ test('branching audit simulator plays to a 3-axis scorecard and AI coach evaluat
 
   // 3. AI Coach optional key settings in Profile
   await page.goto('/#profile')
-  await expect(page.getByRole('region', { name: 'AI Koç (Gemini Flash)' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'AI Koç (Groq / Gemini)' })).toBeVisible()
 })

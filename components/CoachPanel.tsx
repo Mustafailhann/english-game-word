@@ -116,15 +116,15 @@ export function CoachSettingsCard({ ui }: { ui: UI }) {
   return (
     <section className="panel stack" aria-labelledby="ai-coach-settings-title">
       <div className="between wrap">
-        <h2 id="ai-coach-settings-title"><KeyRound size={19} /> AI Koç (Gemini Flash)</h2>
+        <h2 id="ai-coach-settings-title"><KeyRound size={19} /> AI Koç (Groq / Gemini)</h2>
         <span className="tag">{saved ? 'Kişisel anahtar aktif' : 'İsteğe bağlı'}</span>
       </div>
-      <p>Yazma, vaka raporu ve mülakat taslaklarını düşük maliyetli <code>gemini-2.5-flash-lite</code> modeliyle canlı değerlendirmek için isteğe bağlı Google AI Studio anahtarı ekleyebilirsin. Anahtar olmadan çevrimdışı rubrik çalışır.</p>
+      <p>Canlı sohbet, altyazıdan kelime çıkarma ve yazma değerlendirmesi için ücretsiz <strong>Groq</strong> (<code>gsk_…</code>, kredi kartsız), <strong>OpenRouter</strong> (<code>sk-or-…</code>) veya <strong>Gemini</strong> (<code>AIza…</code>) API anahtarını yapıştır. Sağlayıcı otomatik algılanır.</p>
       <form className="row wrap" onSubmit={saveKey}>
         <input
           type="password"
-          aria-label="Gemini API anahtarı"
-          placeholder={saved ? 'Yeni anahtarla değiştir…' : 'AIza…'}
+          aria-label="AI API anahtarı"
+          placeholder={saved ? 'Yeni anahtarla değiştir…' : 'gsk_… (Groq) veya AIza… (Gemini)'}
           value={input}
           onChange={e => setInput(e.target.value)}
           style={{ flex: 1, minWidth: 180 }}

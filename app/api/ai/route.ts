@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { chatScenarios, offlineChatFallback } from '@/lib/ai-studio'
+import { callLlmJson } from '@/lib/llm'
 
 const chatSchema = z.object({
   mode: z.literal('chat'),
@@ -25,43 +26,6 @@ const storySchema = z.object({
 
 const bodySchema = z.discriminatedUnion('mode', [chatSchema, extractSchema, storySchema])
 
-async function callGeminiJson(apiKey: string, model: string, systemInstruction: string, userPrompt: string, maxTokens = 900) {
-  const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), 22000)
-  try {
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': apiKey,
-        },
-        signal: controller.signal,
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemInstruction }] },
-          contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-          generationConfig: {
-            temperature: 0.4,
-            maxOutputTokens: maxTokens,
-            responseMimeType: 'application/json',
-          },
-        }),
-      },
-    )
-    if (!response.ok) return { error: `Gemini API hatası (${response.status})` }
-    const payload = await response.json()
-    const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text
-    if (typeof rawText !== 'string') return { error: 'Gemini yanıtı okunamadı' }
-    const cleaned = rawText.replace(/^```json\s*|\s*```$/g, '').trim()
-    return { data: JSON.parse(cleaned) }
-  } catch {
-    return { error: 'Gemini bağlantısına ulaşılamadı' }
-  } finally {
-    clearTimeout(timeout)
-  }
-}
-
 export async function POST(request: Request) {
   let raw: unknown
   try {
@@ -76,14 +40,17 @@ export async function POST(request: Request) {
   }
 
   const body = parsed.data
-  const apiKey = process.env.GEMINI_API_KEY?.trim() || request.headers.get('x-gemini-key')?.trim() || ''
-  const model = process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash-lite'
+  const apiKey =
+    request.headers.get('x-gemini-key')?.trim() ||
+    process.env.GROQ_API_KEY?.trim() ||
+    process.env.GEMINI_API_KEY?.trim() ||
+    ''
 
   if (body.mode === 'chat') {
     const scenario = chatScenarios.find(s => s.id === body.scenarioId) ?? chatScenarios[0]
     if (!apiKey) {
       return NextResponse.json(
-        offlineChatFallback(body.message, scenario.title, 'Canlı sohbet için Profil → AI Koç bölümüne Gemini anahtarını gir.'),
+        offlineChatFallback(body.message, scenario.title, 'Canlı sohbet için Profil → AI Koç bölümüne Groq (ücretsiz) veya Gemini anahtarını gir.'),
       )
     }
 
@@ -101,13 +68,13 @@ Return ONLY valid JSON:
       .map(m => `${m.role === 'user' ? 'Learner' : scenario.partner}: ${m.text}`)
       .join('\n')
 
-    const res = await callGeminiJson(apiKey, model, sys, `Conversation so far:\n${transcript}`, 650)
-    if (!res.data || typeof res.data.reply !== 'string') {
-      return NextResponse.json(offlineChatFallback(body.message, scenario.title, `${res.error}; çevrimdışı yanıt gösteriliyor.`))
+    const res = await callLlmJson({ apiKey, systemInstruction: sys, userPrompt: `Conversation so far:\n${transcript}`, maxTokens: 650 })
+    if (!res.ok || typeof res.data.reply !== 'string') {
+      return NextResponse.json(offlineChatFallback(body.message, scenario.title, `${res.ok ? 'Yanıt okunamadı' : res.error}; çevrimdışı yanıt gösteriliyor.`))
     }
     return NextResponse.json({
       source: 'gemini',
-      model,
+      model: res.model,
       reply: String(res.data.reply),
       replyTr: String(res.data.replyTr ?? ''),
       correction: String(res.data.correction ?? ''),
@@ -120,7 +87,7 @@ Return ONLY valid JSON:
       return NextResponse.json({
         source: 'local',
         items: [],
-        notice: 'Metinden otomatik kelime çıkarmak için Profil → AI Koç bölümünden Gemini anahtarını kaydet.',
+        notice: 'Metinden otomatik kelime çıkarmak için Profil → AI Koç bölümünden Groq (ücretsiz) veya Gemini anahtarını kaydet.',
       })
     }
 
@@ -138,8 +105,8 @@ Return ONLY valid JSON:
     }
   ]
 }`
-    const res = await callGeminiJson(apiKey, model, sys, `Source text:\n"""\n${body.text}\n"""`, 1200)
-    const rawItems = Array.isArray(res.data?.items) ? res.data.items : []
+    const res = await callLlmJson({ apiKey, systemInstruction: sys, userPrompt: `Source text:\n"""\n${body.text}\n"""`, maxTokens: 1200 })
+    const rawItems = res.ok && Array.isArray(res.data.items) ? res.data.items : []
     const items = rawItems
       .filter((x: unknown): x is Record<string, unknown> => Boolean(x && typeof x === 'object'))
       .map((x: Record<string, unknown>) => ({
@@ -155,10 +122,10 @@ Return ONLY valid JSON:
       return NextResponse.json({
         source: 'local',
         items: [],
-        notice: `${res.error ?? 'Kelime çıkarılamadı'}. Daha uzun bir İngilizce metin veya altyazı dene.`,
+        notice: `${res.ok ? 'Kelime çıkarılamadı' : res.error}. Daha uzun bir İngilizce metin veya altyazı dene.`,
       })
     }
-    return NextResponse.json({ source: 'gemini', model, items })
+    return NextResponse.json({ source: 'gemini', model: res.ok ? res.model : undefined, items })
   }
 
   // mode === 'story'
@@ -173,7 +140,7 @@ Return ONLY valid JSON:
         { q: 'How many times did the speaker watch the clip?', options: ['Twice', 'Ten times', 'Zero times'] },
         { q: 'What was the result of watching it twice?', options: ['Picked up three useful expressions', 'Forgot the topic', 'Turned off the computer'] },
       ],
-      notice: 'Kişiselleştirilmiş Gemini hikâyesi için Profil → AI Koç bölümüne anahtarını kaydet.',
+      notice: 'Kişiselleştirilmiş hikâye için Profil → AI Koç bölümüne Groq (ücretsiz) veya Gemini anahtarını kaydet.',
     })
   }
 
@@ -193,8 +160,8 @@ Return ONLY valid JSON:
 }
 IMPORTANT: In each question's "options" array, index 0 MUST always be the correct answer.`
 
-  const res = await callGeminiJson(apiKey, model, sys, `Topic: ${body.topic}`, 1000)
-  if (!res.data || typeof res.data.story !== 'string' || !Array.isArray(res.data.questions)) {
+  const res = await callLlmJson({ apiKey, systemInstruction: sys, userPrompt: `Topic: ${body.topic}`, maxTokens: 1000 })
+  if (!res.ok || typeof res.data.story !== 'string' || !Array.isArray(res.data.questions)) {
     return NextResponse.json({
       source: 'local',
       title: `${body.topic} — Mini Pratik`,
@@ -205,7 +172,7 @@ IMPORTANT: In each question's "options" array, index 0 MUST always be the correc
         { q: 'What language did the speaker use?', options: ['English', 'French', 'Japanese'] },
         { q: 'What is the tone of the passage?', options: ['Encouraging and practical', 'Angry', 'Confused'] },
       ],
-      notice: `${res.error ?? 'Hikâye üretilemedi'}; çevrimdışı örnek gösteriliyor.`,
+      notice: `${res.ok ? 'Hikâye üretilemedi' : res.error}; çevrimdışı örnek gösteriliyor.`,
     })
   }
 
@@ -219,7 +186,7 @@ IMPORTANT: In each question's "options" array, index 0 MUST always be the correc
 
   return NextResponse.json({
     source: 'gemini',
-    model,
+    model: res.model,
     title: String(res.data.title ?? body.topic),
     story: String(res.data.story),
     storyTr: String(res.data.storyTr ?? ''),

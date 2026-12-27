@@ -1,8 +1,15 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { chatScenarios, offlineChatFallback } from '../lib/ai-studio'
+import { detectProvider } from '../lib/llm'
 import { initial } from '../lib/engine'
 import { fourStrands } from '../lib/strands'
+
+test('detectProvider routes Groq, OpenRouter, and Gemini keys automatically', () => {
+  assert.equal(detectProvider('gsk_123456'), 'groq')
+  assert.equal(detectProvider('sk-or-v1-abc'), 'openrouter')
+  assert.equal(detectProvider('AIzaSyTestKey'), 'gemini')
+})
 
 test('chat scenarios include both everyday/media and professional audit roles', () => {
   assert.equal(chatScenarios.length, 6)
