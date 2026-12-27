@@ -397,3 +397,167 @@ input,select,textarea{padding:10px;font-size:16px}
 }
 .cloudComparison { display: grid; gap: 12px; grid-template-columns: repeat(2,minmax(0,1fr)); }
 .cloudComparison > div { min-width: 0; overflow-wrap: anywhere; }
+
+/* Floating Banking-App Style AI Koç Mini-Hero & Chatbot */
+.aiFab {
+  position: fixed;
+  z-index: 12;
+  right: 22px;
+  bottom: 22px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 15px 6px 6px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--mint) 55%, var(--line));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--mint) 18%, var(--panel)), var(--panel));
+  color: var(--text);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35), 0 0 0 1px color-mix(in srgb, var(--mint) 20%, transparent);
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+.aiFab:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42), 0 0 18px color-mix(in srgb, var(--mint) 32%, transparent);
+}
+.aiFabText {
+  display: grid;
+  text-align: left;
+  line-height: 1.15;
+}
+.aiFabText strong { font-size: 13.5px; color: var(--text); }
+.aiFabText small { font-size: 11px; color: var(--mint); }
+.aiHeroAvatar {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  padding: 2px;
+  background: linear-gradient(135deg, var(--mint), #51caff);
+  flex: none;
+}
+.aiHeroAvatar .art { border-radius: 50%; display: block; }
+.aiOnlineDot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #39d8aa;
+  border: 2px solid var(--panel);
+}
+.aiWidget {
+  position: fixed;
+  z-index: 13;
+  right: 22px;
+  bottom: 84px;
+  width: min(390px, calc(100vw - 24px));
+  height: min(540px, calc(100vh - 120px));
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--mint) 38%, var(--line));
+  background: var(--panel);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.48);
+  overflow: hidden;
+}
+.aiWidgetHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--mint) 14%, var(--side)), var(--side));
+  border-bottom: 1px solid var(--line);
+}
+.aiWidgetHead strong { display: block; font-size: 14px; }
+.aiWidgetHead small { font-size: 11.5px; color: var(--mint); }
+.aiWidgetControls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+.aiWidgetControls select {
+  flex: 1;
+  min-width: 0;
+  min-height: 34px;
+  padding: 4px 8px;
+  font-size: 12.5px;
+}
+.aiWidgetControls .textLink {
+  min-height: 32px;
+  padding: 4px 6px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.aiWidgetFeed {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.aiBubble {
+  max-width: 92%;
+  padding: 10px 12px;
+  border-radius: 14px;
+  display: grid;
+  gap: 5px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.aiBubble.bot {
+  align-self: flex-start;
+  background: var(--sub);
+  border: 1px solid var(--line);
+  border-bottom-left-radius: 4px;
+}
+.aiBubble.user {
+  align-self: flex-end;
+  background: color-mix(in srgb, var(--mint) 14%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--mint) 42%, var(--line));
+  border-bottom-right-radius: 4px;
+}
+.aiBubble .audio { min-height: 28px; width: 28px; height: 28px; padding: 0; }
+.aiTr { color: var(--muted); font-size: 12px; }
+.aiFix {
+  display: grid;
+  gap: 3px;
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+}
+.aiQuickChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 12px 10px;
+}
+.aiQuickChips .chip { min-height: 30px; padding: 4px 9px; font-size: 12px; }
+.aiWidgetInput {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+  background: var(--side);
+}
+.aiWidgetInput input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: 13.5px;
+}
+.aiSendBtn { min-height: 40px; padding: 0 13px; flex: none; }
+
+@media (max-width: 1050px) {
+  .aiFab { right: 14px; bottom: 78px; padding: 5px; }
+  .aiFabText { display: none; }
+  .aiWidget { right: 12px; bottom: 136px; height: min(460px, calc(100vh - 170px)); }
+}

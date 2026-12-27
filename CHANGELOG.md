@@ -2,6 +2,7 @@
 
 ## 27 Aralık 2026 • Ana Menüde Özel AI Koç ve Sohbet Stüdyosu (`/#ai`)
 
+- Sağ alt köşeye banka uygulaması tarzında sabit **AI Koç mini-hero sohbet balonu** eklendi: her ekrandan tek tıkla açılır, günlük/mesleki hızlı sohbet, *"Daha doğal"* düzeltme, sesli dinleme, mikrofon ve tam ekran geçişi sunar.
 - Sol menüye (ve Profil’deki AI Koç kartına) doğrudan **AI Koç** sayfası eklendi.
 - Yeni `/api/ai` uç noktası ile 3 Gemini Flash (`gemini-2.5-flash-lite`) özelliği eklendi (anahtarsız/çevrimdışı modda yerel yedekle çalışır):
   - **Canlı Sohbet Partneri:** 6 günlük ve mesleki senaryoda (Dizi/Film, Kafe, Seyahat, YouTube/Teknoloji, BT Denetimi Mülakatı, Bulgu Toplantısı) yazılı veya mikrofonla karşılıklı İngilizce sohbet + her mesajın altında *"Daha doğal söyleniş"* düzeltmesi.

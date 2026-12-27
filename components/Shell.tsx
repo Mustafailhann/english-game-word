@@ -3,6 +3,7 @@ import {Home,Map,Target,Layers,RotateCcw,LibraryBig,Gamepad2,FolderSearch,BarCha
 import {level,rank,streaks,quests,due} from '@/lib/engine'
 import {titles,type Page,type UI} from '@/lib/ui'
 import {Art,Bar,Modal} from './Atoms'
+import {AiFab} from './AiFab'
 import {EquippedPin} from './Collection'
 const nav=[
 [['home',Home],['map',Map],['quests',Target]],
@@ -27,4 +28,5 @@ return <div className={'shell '+(drawer?'opened ':'')+(compact?'compact ':'')+(s
 <div className="tools"><button className="icon sound" onClick={()=>update(t=>{t.prefs.sound=!t.prefs.sound})} aria-label="Otomatik kelime seslendirmesi" aria-pressed={s.prefs.sound}>{s.prefs.sound?<Volume2/>:<VolumeX/>}</button><button className="icon bell" aria-label="Bildirimler" onClick={()=>setBell(true)}><Bell/>{s.prefs.remind&&!!(remaining||pending)&&<i/>}</button></div></div></header>
 <div className="content" key={page}>{page!=='home'&&<div className="pageHeading"><h1>{titles[page]}</h1></div>}{children}</div></main>
 <div className="mobileNav">{mobile.map(([p,I,label])=><button key={p} className={page===p?'current':''} onClick={()=>link(p)}><I size={22}/>{label}</button>)}</div>
+<AiFab ui={ui} page={page}/>
 {bell&&<Modal title="Bildirimler" close={()=>setBell(false)}>{s.prefs.remind?<><button className="ghost" onClick={()=>link('quests')}>{remaining?remaining+' günlük görev seni bekliyor.':'Bugünkü görevlerini tamamladın.'}</button><button className="ghost" onClick={()=>link('review')}>{pending?pending+' kelimenin tekrar zamanı geldi.':'Bekleyen tekrarın yok.'}</button></>:<p>Uygulama içi bildirimler kapalı.</p>}<button className="textLink" onClick={()=>link('profile')}>Bildirim tercihleri</button></Modal>}</div>}
