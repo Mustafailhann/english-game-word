@@ -1,5 +1,13 @@
 # Sürüm geçmişi
 
+## 27 Aralık 2026 • Ana Menüde Özel AI Koç ve Sohbet Stüdyosu (`/#ai`)
+
+- Sol menüye (ve Profil’deki AI Koç kartına) doğrudan **AI Koç** sayfası eklendi.
+- Yeni `/api/ai` uç noktası ile 3 Gemini Flash (`gemini-2.5-flash-lite`) özelliği eklendi (anahtarsız/çevrimdışı modda yerel yedekle çalışır):
+  - **Canlı Sohbet Partneri:** 6 günlük ve mesleki senaryoda (Dizi/Film, Kafe, Seyahat, YouTube/Teknoloji, BT Denetimi Mülakatı, Bulgu Toplantısı) yazılı veya mikrofonla karşılıklı İngilizce sohbet + her mesajın altında *"Daha doğal söyleniş"* düzeltmesi.
+  - **Altyazı / Metinden Kelime Çıkarıcı:** YouTube transkriptini veya İngilizce metni yapıştırıp tek tıkla FSRS destesine ekleme.
+  - **Kişiselleştirilmiş $i+1$ Hikâye Üretici:** Seçilen konuda + zayıf kelimeleri içine katarak seviyeye uygun metin, sesli dinleme ve 3 anlama sorusu üretimi.
+
 ## 27 Aralık 2026 • Günlük & Medya İngilizcesi (Dizi, Film ve YouTube Kulağı)
 
 - Dil Atölyesi’ne **Dizi & YouTube** sekmesi eklendi:

@@ -1,12 +1,12 @@
 import {useState,type ReactNode} from 'react'
-import {Home,Map,Target,Layers,RotateCcw,LibraryBig,Gamepad2,FolderSearch,BarChart3,Trophy,Settings,Flame,Bell,Menu,X,Coins,Volume2,VolumeX,ChevronDown,GraduationCap,Headphones,ClipboardList,UserRound,ShoppingBag,PanelLeftClose} from 'lucide-react'
+import {Home,Map,Target,Layers,RotateCcw,LibraryBig,Gamepad2,FolderSearch,BarChart3,Trophy,Settings,Flame,Bell,Menu,X,Coins,Volume2,VolumeX,ChevronDown,GraduationCap,Headphones,ClipboardList,UserRound,ShoppingBag,PanelLeftClose,Sparkles} from 'lucide-react'
 import {level,rank,streaks,quests,due} from '@/lib/engine'
 import {titles,type Page,type UI} from '@/lib/ui'
 import {Art,Bar,Modal} from './Atoms'
 import {EquippedPin} from './Collection'
 const nav=[
 [['home',Home],['map',Map],['quests',Target]],
-[['learn',Layers],['review',RotateCcw],['library',LibraryBig],['games',Gamepad2],['practice',Headphones]],
+[['learn',Layers],['review',RotateCcw],['library',LibraryBig],['games',Gamepad2],['practice',Headphones],['ai',Sparkles]],
 [['cases',FolderSearch],['academy',GraduationCap],['exam',ClipboardList]],
 [['stats',BarChart3],['awards',Trophy],['shop',ShoppingBag]]
 ] as const

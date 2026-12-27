@@ -56,7 +56,8 @@ export function fourStrands(s: State): FourStrandsReport {
   const interviewChecks = Object.keys(s.bests).filter(k => k.startsWith('interview:') && s.bests[k] > 0).length
   const toneSolved = Object.keys(s.bests).filter(k => k.startsWith('tone:') && s.bests[k] > 0).length
   const simSolved = Object.keys(s.bests).filter(k => k.startsWith('sim:') && s.bests[k] > 0).length
-  const outputPoints = writeReps + speakReps * 2 + casesDone * 3 + draftsCount * 2 + interviewChecks + toneSolved * 2 + simSolved * 3
+  const aiChats = s.bests['ai:chat'] ?? 0
+  const outputPoints = writeReps + speakReps * 2 + casesDone * 3 + draftsCount * 2 + interviewChecks + toneSolved * 2 + simSolved * 3 + aiChats * 2
 
   const recognitionReps = count(cards.map(r => (r.skills[0]?.[1] ?? 0) + (r.skills[1]?.[1] ?? 0)))
   const contextReps = count(cards.map(r => r.skills[4]?.[1] ?? 0))

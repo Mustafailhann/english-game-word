@@ -137,6 +137,9 @@ export function CoachSettingsCard({ ui }: { ui: UI }) {
         )}
       </form>
       <small>Anahtar yalnızca bu tarayıcının yerel depolamasında kalır; JSON yedeklerine ve bulut eşitlemesine yazılmaz.</small>
+      <button type="button" className="primary" onClick={() => ui.go('ai')}>
+        <Sparkles size={16} /> AI Koç ve Sohbet Stüdyosunu Aç
+      </button>
     </section>
   )
 }

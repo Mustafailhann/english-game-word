@@ -18,7 +18,8 @@ import {Games} from '@/components/Games'
 import {Cases} from '@/components/Cases'
 import {Stats,Awards,Shop} from '@/components/Stats'
 import {Placement,Academy,Practice,Exam} from '@/components/Extra'
-const pages={home:Dashboard,map:Career,quests:Missions,review:Review,learn:Learn,library:Library,games:Games,cases:Cases,stats:Stats,awards:Awards,shop:Shop,placement:Placement,academy:Academy,practice:Practice,exam:Exam}
+import {AiStudio} from '@/components/AiStudio'
+const pages={home:Dashboard,map:Career,quests:Missions,review:Review,learn:Learn,library:Library,games:Games,cases:Cases,stats:Stats,awards:Awards,shop:Shop,placement:Placement,academy:Academy,practice:Practice,ai:AiStudio,exam:Exam}
 export default function App(){
 const [s,set]=useState<State>(initial),ref=useRef(s),[ready,loaded]=useState(false),[err,error]=useState(''),[page,setPage]=useState<Page>('home'),[message,info]=useState(''),timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined),[detail,inspect]=useState<Word>(),[welcome,setup]=useState<{origin:string,w?:Word}>(),[replace,ask]=useState<{origin:string,w?:Word}>(),[up,celebrate]=useState(0),[,tick]=useState(0)
 function toast(msg:string){info(msg);clearTimeout(timer.current);timer.current=setTimeout(()=>info(''),2700)}
@@ -32,7 +33,7 @@ const t=setInterval(()=>tick(x=>x+1),15000)
 if(process.env.NODE_ENV==='production'&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').then(async()=>{const reg=await navigator.serviceWorker.ready;reg.active?.postMessage({assets:performance.getEntriesByType('resource').map(e=>e.name).filter(x=>x.startsWith(location.origin+'/_next/static/'))})}).catch(()=>toast('Çevrimdışı önbellek kurulamadı.'))
 return()=>{active=false;clearInterval(t);window.removeEventListener('hashchange',sync)}},[])
 const logTime=useEffectEvent(()=>update(t=>track(t,5)))
-useEffect(()=>{if(!ready||!['learn','games','cases','placement','exam','practice','review','academy'].includes(page))return
+useEffect(()=>{if(!ready||!['learn','games','cases','placement','exam','practice','ai','review','academy'].includes(page))return
 let last=Date.now();const activity=()=>{last=Date.now()};window.addEventListener('pointerdown',activity);window.addEventListener('keydown',activity)
 const id=setInterval(()=>{if(!document.hidden&&Date.now()-last<90000)logTime()},5000)
 return()=>{clearInterval(id);window.removeEventListener('pointerdown',activity);window.removeEventListener('keydown',activity)}},[ready,page])
