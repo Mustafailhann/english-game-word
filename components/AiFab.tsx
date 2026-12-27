@@ -38,7 +38,14 @@ export function AiFab({ ui, page }: { ui: UI; page: Page }) {
   const [notice, setNotice] = useState('')
   const feedRef = useRef<HTMLDivElement>(null)
   const recRef = useRef<SpeechRec | null>(null)
-  const hasKey = Boolean(getStoredGeminiKey())
+  const storedKey = getStoredGeminiKey()
+  const providerLabel = !storedKey
+    ? 'Hızlı İngilizce Asistanı'
+    : storedKey.startsWith('gsk_')
+      ? 'Groq aktif'
+      : storedKey.startsWith('sk-or-')
+        ? 'OpenRouter aktif'
+        : 'Gemini aktif'
   const speechOk = typeof window !== 'undefined' && Boolean((window as SpeechWindow).SpeechRecognition || (window as SpeechWindow).webkitSpeechRecognition)
 
   useEffect(() => {
@@ -136,7 +143,7 @@ export function AiFab({ ui, page }: { ui: UI; page: Page }) {
               </span>
               <div>
                 <strong>AI Koç</strong>
-                <small>{hasKey ? 'Gemini Flash aktif' : 'Hızlı İngilizce Asistanı'}</small>
+                <small>{providerLabel}</small>
               </div>
             </div>
             <div className="row" style={{ gap: 4 }}>

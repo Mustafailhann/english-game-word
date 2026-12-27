@@ -21,6 +21,50 @@ function parseJsonLoose(raw: string): Record<string, unknown> | null {
   }
 }
 
+const groqModelCache = new Map<string, { models: string[]; at: number }>()
+const NON_CHAT_MODEL = /whisper|tts|guard|safeguard|orpheus|playai|embed|rerank|moderation|audio|speech|allam/i
+
+function rankGroqModel(id: string): number {
+  const lower = id.toLowerCase()
+  if (lower.includes('llama-4')) return 100
+  if (lower.includes('llama-3.3-70b')) return 95
+  if (lower.includes('gpt-oss-20b')) return 90
+  if (lower.includes('gpt-oss-120b')) return 88
+  if (lower.includes('qwen')) return 85
+  if (lower.includes('llama-3.1-8b')) return 80
+  if (lower.includes('llama')) return 70
+  return 50
+}
+
+/** Discover active chat models available on the user's exact Groq account so 404s never happen. */
+async function discoverGroqModels(apiKey: string): Promise<string[]> {
+  const cacheKey = apiKey.slice(-10)
+  const cached = groqModelCache.get(cacheKey)
+  if (cached && Date.now() - cached.at < 10 * 60_000) return cached.models
+
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 8000)
+  try {
+    const res = await fetch('https://api.groq.com/openai/v1/models', {
+      headers: { Authorization: `Bearer ${apiKey}` },
+      signal: controller.signal,
+    })
+    if (!res.ok) return []
+    const payload = await res.json()
+    const list: { id?: string; active?: boolean }[] = Array.isArray(payload?.data) ? payload.data : []
+    const models = list
+      .filter(m => m.id && m.active !== false && !NON_CHAT_MODEL.test(m.id))
+      .map(m => String(m.id))
+      .sort((a, b) => rankGroqModel(b) - rankGroqModel(a))
+    if (models.length) groqModelCache.set(cacheKey, { models, at: Date.now() })
+    return models
+  } catch {
+    return []
+  } finally {
+    clearTimeout(timeout)
+  }
+}
+
 async function callOpenAiCompatible(
   url: string,
   apiKey: string,
@@ -29,10 +73,22 @@ async function callOpenAiCompatible(
   systemInstruction: string,
   userPrompt: string,
   maxTokens: number,
-): Promise<LlmResult> {
+  useJsonFormat = true,
+): Promise<LlmResult & { status?: number }> {
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), 22000)
   try {
+    const body: Record<string, unknown> = {
+      model,
+      temperature: 0.35,
+      max_tokens: maxTokens,
+      messages: [
+        { role: 'system', content: systemInstruction },
+        { role: 'user', content: userPrompt },
+      ],
+    }
+    if (useJsonFormat) body.response_format = { type: 'json_object' }
+
     const res = await fetch(url, {
       method: 'POST',
       headers: {
@@ -40,24 +96,19 @@ async function callOpenAiCompatible(
         Authorization: `Bearer ${apiKey}`,
       },
       signal: controller.signal,
-      body: JSON.stringify({
-        model,
-        temperature: 0.35,
-        max_tokens: maxTokens,
-        response_format: { type: 'json_object' },
-        messages: [
-          { role: 'system', content: systemInstruction },
-          { role: 'user', content: userPrompt },
-        ],
-      }),
+      body: JSON.stringify(body),
     })
     if (!res.ok) {
+      // Retry once without response_format if the model rejects json_object mode (400).
+      if (res.status === 400 && useJsonFormat) {
+        return callOpenAiCompatible(url, apiKey, model, provider, systemInstruction, userPrompt, maxTokens, false)
+      }
       let detail = ''
       try {
         const err = await res.json()
-        detail = err?.error?.message ? `: ${String(err.error.message).slice(0, 90)}` : ''
+        detail = err?.error?.message ? `: ${String(err.error.message).slice(0, 100)}` : ''
       } catch { /* ignore */ }
-      return { ok: false, error: `${provider === 'groq' ? 'Groq' : 'OpenRouter'} API hatası (${res.status})${detail}` }
+      return { ok: false, status: res.status, error: `${provider === 'groq' ? 'Groq' : 'OpenRouter'} API hatası (${res.status})${detail}` }
     }
     const payload = await res.json()
     const content = payload?.choices?.[0]?.message?.content
@@ -137,16 +188,34 @@ export async function callLlmJson(params: {
   const provider = detectProvider(params.apiKey)
 
   if (provider === 'groq') {
-    const model = process.env.GROQ_MODEL?.trim() || 'llama-3.3-70b-versatile'
-    return callOpenAiCompatible(
-      'https://api.groq.com/openai/v1/chat/completions',
-      params.apiKey,
-      model,
-      'groq',
-      params.systemInstruction,
-      params.userPrompt,
-      maxTokens,
-    )
+    const configured = process.env.GROQ_MODEL?.trim()
+    const discovered = await discoverGroqModels(params.apiKey)
+    const candidates = Array.from(
+      new Set([
+        ...(configured ? [configured] : []),
+        ...discovered,
+        'llama-3.1-8b-instant',
+        'openai/gpt-oss-20b',
+        'llama-3.3-70b-versatile',
+      ]),
+    ).slice(0, 3)
+
+    let lastErr = 'Groq API hatası'
+    for (const model of candidates) {
+      const res = await callOpenAiCompatible(
+        'https://api.groq.com/openai/v1/chat/completions',
+        params.apiKey,
+        model,
+        'groq',
+        params.systemInstruction,
+        params.userPrompt,
+        maxTokens,
+      )
+      if (res.ok) return res
+      lastErr = res.error
+      if (res.status === 401 || res.status === 403 || res.status === 429) break
+    }
+    return { ok: false, error: lastErr }
   }
 
   if (provider === 'openrouter') {
