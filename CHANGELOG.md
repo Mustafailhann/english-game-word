@@ -1,5 +1,10 @@
 # Sürüm geçmişi
 
+## 27 Aralık 2026 • Faz 1: 4×%25 Öğrenme Dengesi ve i+1 Akıllı Okuma
+
+- İstatistikler sayfasına **Paul Nation 4×%25 Öğrenme Dengesi** pusulası (Anlam Odaklı Girdi, Anlam Odaklı Çıktı, Dil Odaklı Çalışma, Akıcılık Geliştirme) ve tek tıkla eksik kolu güçlendirme yönlendirmesi eklendi.
+- Okuma modülüne **Krashen $i+1$ Anlaşılırlık Motoru** eklendi: her metnin anlaşılırlık yüzdesi (*İdeal i+1*, *Akıcılık metni*, *Zorlayıcı*), seviyeye en uygun metin önerisi, metin içinde pekişmemiş +1 terim vurgusu ve tek tıkla öncelikli çalışma listesine ekleme.
+
 ## 26 Aralık 2026 • Hazırlık skoru, haftalık özet ve seri koruması
 
 - İstatistikler sayfasına **Mülakat ve Denetim Hazırlığı** (%0–100, dört sütun: mesleki kelime, denetim vakaları, akademi, mülakat pratiği) ve **Haftalık Özet** (son 7 gün vs önceki 7 gün) panelleri eklendi.
