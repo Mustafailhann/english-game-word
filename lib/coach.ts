@@ -1,3 +1,6 @@
+import type { Word } from '../data/words'
+import { clean, type State } from './engine'
+
 export type CoachMode = 'interview' | 'writing' | 'report'
 
 export type CoachRequest = {
@@ -142,4 +145,42 @@ export async function requestCoach(req: CoachRequest): Promise<CoachFeedback> {
   } catch {
     return evaluateLocally(req, 'Çevrimdışı bağlantı: yerel rubrik değerlendirmesi kullanıldı.')
   }
+}
+
+/**
+ * Turn an AI phrasing correction into a personal FSRS flashcard so the learner
+ * reviews their own real mistakes on an optimal spaced-repetition schedule.
+ */
+export function saveCorrectionAsCard(
+  s: State,
+  allWords: Word[],
+  params: { wrong: string; right: string; tip?: string; tag?: string },
+): { added: boolean; word?: Word } {
+  const en = params.right.trim().slice(0, 300)
+  if (!en) return { added: false }
+  const key = clean(en)
+  if (allWords.some(w => clean(w.en) === key) || s.words.some(w => clean(w.en) === key)) {
+    return { added: false }
+  }
+  const tr = (params.tip?.trim() || 'Doğal ifade düzeltmesi').slice(0, 300)
+  const wrongClean = params.wrong.trim().slice(0, 300)
+  const translation = wrongClean
+    ? `Önceki ifadem: "${wrongClean}"${params.tip ? ` · ${params.tip.trim()}` : ''}`.slice(0, 1200)
+    : tr
+  const tags = Array.from(new Set(['AI Düzeltme', ...(params.tag ? [params.tag] : [])]))
+  const word: Word = {
+    id: 'user-' + crypto.randomUUID(),
+    en,
+    tr,
+    cat: 'Kişisel Hatalarım',
+    level: s.prefs.level,
+    ex: en,
+    translation,
+    source: 'Kişisel',
+    verified: false,
+    tags,
+  }
+  s.words = [word, ...s.words]
+  if (!s.hard.includes(word.id)) s.hard.push(word.id)
+  return { added: true, word }
 }

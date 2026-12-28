@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { Bot, KeyRound, Sparkles, Trash2 } from 'lucide-react'
+import { Bot, KeyRound, Plus, Sparkles, Trash2 } from 'lucide-react'
 import {
   getStoredGeminiKey,
   requestCoach,
+  saveCorrectionAsCard,
   setStoredGeminiKey,
   type CoachFeedback,
   type CoachMode,
@@ -80,6 +81,25 @@ export function CoachButton({
               <Speak ui={ui} value={feedback.rewritten} />
             </div>
             <div lang="en">{feedback.rewritten}</div>
+            <button
+              type="button"
+              className="ghost"
+              style={{ alignSelf: 'flex-start' }}
+              onClick={() => {
+                let added = false
+                ui.update(t => {
+                  added = saveCorrectionAsCard(t, ui.words, {
+                    wrong: draft,
+                    right: feedback.rewritten,
+                    tip: feedback.improvements[0],
+                    tag: mode,
+                  }).added
+                })
+                ui.toast(added ? 'Önerilen ifade FSRS kartı olarak kaydedildi!' : 'Bu ifade zaten kartlarında var.')
+              }}
+            >
+              <Plus size={15} /> FSRS Kartı Yap
+            </button>
           </div>
           <div className="example stack">
             <div className="between wrap">

@@ -9,7 +9,7 @@ import {
   type ExtractedVocabItem,
   type GeneratedStory,
 } from '@/lib/ai-studio'
-import { getStoredGeminiKey } from '@/lib/coach'
+import { getStoredGeminiKey, saveCorrectionAsCard } from '@/lib/coach'
 import { day, grant, shuffle, weakWords } from '@/lib/engine'
 import { uniqueWords } from '@/lib/storage'
 import type { Word } from '@/data/words'
@@ -67,6 +67,7 @@ function LiveChatView({ ui }: { ui: UI }) {
   ])
   const [input, setInput] = useState('')
   const [showTr, setShowTr] = useState(true)
+  const [autoSpeak, setAutoSpeak] = useState(false)
   const [sending, setSending] = useState(false)
   const [listening, setListening] = useState(false)
   const [notice, setNotice] = useState('')
@@ -140,6 +141,7 @@ function LiveChatView({ ui }: { ui: UI }) {
         t.bests['ai:chat'] = (t.bests['ai:chat'] ?? 0) + 1
         grant(t, day() + ':ai-chat:' + (t.bests['ai:chat'] <= 3 ? t.bests['ai:chat'] : 'done'), 15, 2, 0)
       })
+      if (autoSpeak && res.reply) ui.speak(res.reply)
     } finally {
       setSending(false)
     }
@@ -150,6 +152,7 @@ function LiveChatView({ ui }: { ui: UI }) {
       <div className="between wrap">
         <h2><Bot className="mint" /> {scenario.title}</h2>
         <div className="row wrap">
+          <Toggle active={autoSpeak} onClick={() => setAutoSpeak(!autoSpeak)}>Otomatik sesli yanıt</Toggle>
           <Toggle active={showTr} onClick={() => setShowTr(!showTr)}>Türkçe çeviri</Toggle>
           <button className="textLink" onClick={() => switchScenario(scenarioId)}>
             <RotateCcw size={15} /> Yeni sohbet
@@ -185,6 +188,25 @@ function LiveChatView({ ui }: { ui: UI }) {
               <div className="stack" style={{ paddingTop: 6, borderTop: '1px solid var(--line)' }}>
                 <small className="mint"><strong>Daha doğal söyleniş:</strong> <span lang="en">{turn.correction}</span></small>
                 {turn.tipTr && <small>{turn.tipTr}</small>}
+                <button
+                  type="button"
+                  className="textLink"
+                  style={{ alignSelf: 'flex-start', padding: '2px 0', minHeight: 28 }}
+                  onClick={() => {
+                    let added = false
+                    ui.update(t => {
+                      added = saveCorrectionAsCard(t, ui.words, {
+                        wrong: turn.text,
+                        right: turn.correction!,
+                        tip: turn.tipTr,
+                        tag: scenario.title,
+                      }).added
+                    })
+                    ui.toast(added ? 'Düzeltme kişisel FSRS kartı olarak kaydedildi!' : 'Bu ifade zaten kartlarında var.')
+                  }}
+                >
+                  <Plus size={14} /> FSRS Kartı Yap
+                </button>
               </div>
             )}
           </div>

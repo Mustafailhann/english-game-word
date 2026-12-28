@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { Maximize2, Mic, RotateCcw, Send, Sparkles, Square, X } from 'lucide-react'
+import { Maximize2, Mic, Plus, RotateCcw, Send, Sparkles, Square, Volume2, VolumeX, X } from 'lucide-react'
 import { chatScenarios, sendAiChat, type ChatTurn } from '@/lib/ai-studio'
-import { getStoredGeminiKey } from '@/lib/coach'
+import { getStoredGeminiKey, saveCorrectionAsCard } from '@/lib/coach'
 import { day, grant } from '@/lib/engine'
 import type { Page, UI } from '@/lib/ui'
 import { Art, Speak } from './Atoms'
@@ -34,6 +34,7 @@ export function AiFab({ ui, page }: { ui: UI; page: Page }) {
   const [input, setInput] = useState('')
   const [sending, setSending] = useState(false)
   const [showTr, setShowTr] = useState(true)
+  const [autoSpeak, setAutoSpeak] = useState(false)
   const [listening, setListening] = useState(false)
   const [notice, setNotice] = useState('')
   const feedRef = useRef<HTMLDivElement>(null)
@@ -103,6 +104,7 @@ export function AiFab({ ui, page }: { ui: UI; page: Page }) {
         t.bests['ai:chat'] = (t.bests['ai:chat'] ?? 0) + 1
         grant(t, day() + ':ai-chat:' + (t.bests['ai:chat'] <= 3 ? t.bests['ai:chat'] : 'done'), 15, 2, 0)
       })
+      if (autoSpeak && res.reply) ui.speak(res.reply)
     } finally {
       setSending(false)
     }
@@ -147,6 +149,16 @@ export function AiFab({ ui, page }: { ui: UI; page: Page }) {
               </div>
             </div>
             <div className="row" style={{ gap: 4 }}>
+              <button
+                type="button"
+                className="icon"
+                title={autoSpeak ? 'Otomatik sesli yanıt açık' : 'Otomatik sesli yanıt kapalı'}
+                aria-label="Otomatik sesli yanıt"
+                aria-pressed={autoSpeak}
+                onClick={() => setAutoSpeak(!autoSpeak)}
+              >
+                {autoSpeak ? <Volume2 size={16} className="mint" /> : <VolumeX size={16} />}
+              </button>
               <button
                 type="button"
                 className="icon"
@@ -205,6 +217,25 @@ export function AiFab({ ui, page }: { ui: UI; page: Page }) {
                   <div className="aiFix">
                     <small className="mint"><b>Daha doğal:</b> <span lang="en">{turn.correction}</span></small>
                     {turn.tipTr && <small>{turn.tipTr}</small>}
+                    <button
+                      type="button"
+                      className="textLink"
+                      style={{ justifyContent: 'flex-start', padding: '2px 0', minHeight: 26, fontSize: 12 }}
+                      onClick={() => {
+                        let added = false
+                        ui.update(t => {
+                          added = saveCorrectionAsCard(t, ui.words, {
+                            wrong: turn.text,
+                            right: turn.correction!,
+                            tip: turn.tipTr,
+                            tag: scenario.title,
+                          }).added
+                        })
+                        ui.toast(added ? 'Düzeltme FSRS kartına kaydedildi!' : 'Bu ifade zaten kartlarında var.')
+                      }}
+                    >
+                      <Plus size={13} /> FSRS Kartı Yap
+                    </button>
                   </div>
                 )}
               </div>

@@ -1,5 +1,12 @@
 # Sürüm geçmişi
 
+## 28 Aralık 2026 • Akıllı Günlük Plan, Kulak Öncelikli Ders ve AI Hata Kartları
+
+- **Bugünün Akıllı Planı (`Dashboard`):** Karar yorgunluğunu kaldırmak için Paul Nation 4×%25 dengesine göre her gün 4 adımlı (Dil Odaklı → Kulak Öncelikli Dinleme → Akıcılık → AI Üretim) otomatik rota.
+- **Kulak Öncelikli (Audio-First) FSRS Dersi (`mode: 2`):** Yazıyı göstermeden önce sadece sesi çalıp anlamı seçtiren yeni ders türü; dizi ve YouTube dinleme kulağını doğrudan FSRS tekrarlarına bağlar.
+- **Kişisel Hata Bankası (`FSRS Kartı Yap`):** AI Koç sohbeti, sağ alt sohbet balonu ve Yazma/Mülakat Koçundaki düzeltmeler tek tıkla kişisel FSRS kartına dönüşür ve öncelikli çalışma listesine eklenir.
+- **Otomatik Sesli Yanıt & Sade Dil Atölyesi:** AI sohbetine eller serbest otomatik sesli okuma anahtarı, Dil Atölyesi’ne *Temel Beceriler / İleri Stüdyolar* gruplaması eklendi.
+
 ## 27 Aralık 2026 • Ana Menüde Özel AI Koç ve Sohbet Stüdyosu (`/#ai`)
 
 - Sağ alt köşeye banka uygulaması tarzında sabit **AI Koç mini-hero sohbet balonu** eklendi: her ekrandan tek tıkla açılır, günlük/mesleki hızlı sohbet, *"Daha doğal"* düzeltme, sesli dinleme, mikrofon ve tam ekran geçişi sunar.

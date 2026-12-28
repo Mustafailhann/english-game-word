@@ -126,17 +126,19 @@ const focus=fresh.filter(w=>s.words.includes(w)||s.hard.includes(w.id))
 const newBatch=[...new Set([...focus.slice(0,1),...daily.slice(0,2),...relevant.slice(0,1),...daily.slice(2,5),...fresh])]
 const contextPool=pickDistinct(pool.filter(w=>contextExample(w)!==null)).sort((a,b)=>Number(Boolean(b.technical))-Number(Boolean(a.technical)))
 const personalPool=pool.filter(w=>w.source==='Kişisel')
-const picks=one?[one]:origin==='Tekrar'?reviewPool.slice(0,5):origin==='Zayıf'?weakWords(s,pool).slice(0,size):origin==='Bağlam'?contextPool.slice(0,size):origin==='Kişisel'?personalPool.slice(0,size):origin==='Yeni'?newBatch.slice(0,size):origin!=='Ders'?[...new Set([...priority,...fresh,...pool])].filter(w=>w.cat===origin).slice(0,size):[...new Set([...priority.slice(0,Math.max(1,size-2)),...newBatch,...pool])].slice(0,size)
+const audioPool=pickDistinct(pool)
+const picks=one?[one]:origin==='Tekrar'?reviewPool.slice(0,5):origin==='Zayıf'?weakWords(s,pool).slice(0,size):origin==='Bağlam'?contextPool.slice(0,size):origin==='Dinleme'?audioPool.slice(0,size):origin==='Kişisel'?personalPool.slice(0,size):origin==='Yeni'?newBatch.slice(0,size):origin!=='Ders'?[...new Set([...priority,...fresh,...pool])].filter(w=>w.cat===origin).slice(0,size):[...new Set([...priority.slice(0,Math.max(1,size-2)),...newBatch,...pool])].slice(0,size)
 if(!picks.length)return false
 const queue=picks.map(w=>{
 if(origin==='Bağlam')return {id:w.id,mode:4}
+if(origin==='Dinleme')return {id:w.id,mode:2}
 const card=s.cards[w.id]
 if(!card||!card.skills[0][0])return {id:w.id,mode:0}
 const modes=contextExample(w)?[0,1,3,4]:[0,1,3]
 const weak=modes.map(mode=>{const [right,total]=card.skills[mode];return {mode,score:(right+0.5)/(total+1)}}).sort((a,b)=>a.score-b.score)
 return {id:w.id,mode:weak[0].mode}
 })
-if(!one&&origin!=='Bağlam'&&picks.length>1)queue.push(...picks.map((w,i)=>({id:w.id,mode:queue[i].mode===3?1:queue[i].mode===1?3:1})))
+if(!one&&origin!=='Bağlam'&&origin!=='Dinleme'&&picks.length>1)queue.push(...picks.map((w,i)=>({id:w.id,mode:queue[i].mode===3?1:queue[i].mode===1?3:1})))
 s.lesson={queue,index:0,correct:0,origin,initial:s.xp};return true}
 export function advance(s:State,ok:boolean,skip=false){
 const l=s.lesson;if(!l)return

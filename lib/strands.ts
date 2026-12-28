@@ -1,6 +1,6 @@
 import { readings } from '../data/readings'
 import type { Word } from '../data/words'
-import { clean, count, ratio, type State } from './engine'
+import { clean, count, day, due, ratio, today, weakWords, type State } from './engine'
 import type { Page } from './ui'
 
 export type StrandId = 'girdi' | 'cikti' | 'dil' | 'akicilik'
@@ -269,4 +269,99 @@ export function readingPlan(s: State, words: Word[]): ReadingPlan {
 
   const easiest = [...candidates].sort((a, b) => b.coverage - a.coverage)
   return { items, recommendedIndex: easiest[0]?.index ?? 0 }
+}
+
+export type DailyPlanStep = {
+  id: string
+  strand: string
+  minutes: number
+  title: string
+  detail: string
+  done: boolean
+  action: StrandAction
+}
+
+export type DailyPlan = {
+  totalMinutes: number
+  completedCount: number
+  steps: DailyPlanStep[]
+  nextStep?: DailyPlanStep
+}
+
+/**
+ * Build a balanced 4-step daily routine (Nation 4×25% inspired) scaled to the
+ * learner's daily time preference so they never face decision fatigue.
+ */
+export function dailyCoachPlan(s: State, words: Word[], at = Date.now()): DailyPlan {
+  const d = day(at)
+  const a = today(s, d)
+  const pending = words.filter(w => s.cards[w.id] && !s.known.includes(w.id) && due(s.cards[w.id], at)).length
+  const weak = weakWords(s, words, at).length
+  const totalMinutes = Math.max(10, Math.min(30, s.prefs.minutes || 15))
+  const perStep = Math.max(2, Math.round(totalMinutes / 4))
+
+  const step1: DailyPlanStep = pending > 0
+    ? {
+      id: 'memory',
+      strand: 'Dil Odaklı',
+      minutes: perStep,
+      title: `${pending} bekleyen FSRS tekrarını bitir`,
+      detail: 'Unutma eşiğine yaklaşan kelimeleri tazele.',
+      done: a.review >= Math.min(5, pending),
+      action: { kind: 'start', origin: 'Tekrar', label: 'Tekrara Başla' },
+    }
+    : weak >= 3
+      ? {
+        id: 'memory',
+        strand: 'Dil Odaklı',
+        minutes: perStep,
+        title: `Zayıf ${Math.min(5, weak)} kelimeyi güçlendir`,
+        detail: 'Hata oranı yüksek kartlarda kısa pekiştirme dersi.',
+        done: a.attempts >= 5,
+        action: { kind: 'start', origin: 'Zayıf', label: 'Zayıf Ders Aç' },
+      }
+      : {
+        id: 'memory',
+        strand: 'Dil Odaklı',
+        minutes: perStep,
+        title: 'Bağlam içinde 5 kelime çalış',
+        detail: 'Cümle içi boşluk doldurmayla kalıcı öğrenme.',
+        done: a.words >= 3 || a.attempts >= 5,
+        action: { kind: 'start', origin: 'Bağlam', label: 'Bağlamda Çalış' },
+      }
+
+  const step2: DailyPlanStep = {
+    id: 'ear',
+    strand: 'Girdi (Kulak)',
+    minutes: perStep,
+    title: 'Kulak öncelikli dinleme dersi',
+    detail: 'Yazıyı görmeden sadece sesi duyarak anlam yakala (dizi & YouTube kulağı).',
+    done: a.listens >= 3,
+    action: { kind: 'start', origin: 'Dinleme', label: 'Kulak Dersi Başlat' },
+  }
+
+  const step3: DailyPlanStep = {
+    id: 'fluency',
+    strand: 'Akıcılık',
+    minutes: perStep,
+    title: 'Gölgeleme veya 4/3/2 akıcılık turu',
+    detail: 'Zaten bildiğin cümleleri tereddütsüz ve hızla üret.',
+    done: a.games > 0 || Boolean(s.paid[d + ':fluency432']) || Object.keys(s.paid).some(k => k.startsWith(d + ':shadow:') || k.startsWith(d + ':fluency432:')),
+    action: { kind: 'go', page: 'practice', label: 'Dil Atölyesi’ni Aç' },
+  }
+
+  const step4: DailyPlanStep = {
+    id: 'output',
+    strand: 'Çıktı (Üretim)',
+    minutes: Math.max(2, totalMinutes - perStep * 3),
+    title: 'AI Koç ile 3 mesaj İngilizce sohbet et',
+    detail: 'Dizi, günlük yaşam veya denetim senaryosunda gerçek cümle kur.',
+    done: Object.keys(s.paid).some(k => k.startsWith(d + ':ai-chat:')) || a.cases > 0,
+    action: { kind: 'go', page: 'ai', label: 'AI Koç ile Konuş' },
+  }
+
+  const steps = [step1, step2, step3, step4]
+  const completedCount = steps.filter(st => st.done).length
+  const nextStep = steps.find(st => !st.done)
+  return { totalMinutes, completedCount, steps, nextStep }
 }
