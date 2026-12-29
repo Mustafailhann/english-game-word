@@ -30,4 +30,13 @@ test('Daily Plan card, Audio-First listening lesson, and AI correction-to-FSRS c
   await expect(dialog.getByRole('button', { name: 'FSRS Kartı Yap' })).toBeVisible()
   await dialog.getByRole('button', { name: 'FSRS Kartı Yap' }).click()
   await expect(page.getByText('Düzeltme FSRS kartına kaydedildi!')).toBeVisible()
+
+  // 4. Practice -> Listening has Tane Tane playback, word-boundary hint, and word-by-word diff
+  await page.goto('/#practice')
+  await expect(page.getByRole('button', { name: /Tane Tane Dinle/ })).toBeVisible()
+  await page.getByRole('button', { name: /Kelime sınırlarını göster/ }).click()
+  await expect(page.getByText('Kelime kutusuna tıklarsan sadece o kelime tek başına okunur.')).toBeVisible()
+  await page.getByPlaceholder('Duyduğun cümleyi yaz').fill('test')
+  await page.getByRole('button', { name: 'Kontrol Et' }).click()
+  await expect(page.getByText(/Kelime kelime analiz/)).toBeVisible()
 })

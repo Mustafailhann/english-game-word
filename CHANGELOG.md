@@ -1,5 +1,11 @@
 # Sürüm geçmişi
 
+## 29 Aralık 2026 • Dil Atölyesi Dinleme Netleştirme (Tane Tane & Kelime Analizi)
+
+- **Tane Tane Dinle (Duraklamalı):** Kelimeler arası 360 ms duraklama ve net telaffuz (`preservesPitch = true`) ile kelimelerin birbirine karışması önlendi.
+- **Kısa ve net cümle önceliği + Kelime sınırları ipucu:** Dinleme kısa cümlelerden başlar; her kelime kutusuna tıklayınca yalnızca o kelime tek başına okunur.
+- **Kelime kelime analiz:** Cevap kontrolünde yakalanan kelimeler yeşil, kaçırılanlar kırmızı gösterilir; kaçırılan kelimeye tıklayınca tek başına seslendirilir.
+
 ## 28 Aralık 2026 • Akıllı Günlük Plan, Kulak Öncelikli Ders ve AI Hata Kartları
 
 - **Bugünün Akıllı Planı (`Dashboard`):** Karar yorgunluğunu kaldırmak için Paul Nation 4×%25 dengesine göre her gün 4 adımlı (Dil Odaklı → Kulak Öncelikli Dinleme → Akıcılık → AI Üretim) otomatik rota.
