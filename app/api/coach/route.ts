@@ -3,6 +3,8 @@ import { z } from 'zod'
 import { evaluateLocally, type CoachFeedback } from '@/lib/coach'
 import { callLlmJson } from '@/lib/llm'
 
+export const maxDuration = 30
+
 const requestSchema = z.object({
   mode: z.enum(['interview', 'writing', 'report']),
   prompt: z.string().trim().min(1).max(1000),

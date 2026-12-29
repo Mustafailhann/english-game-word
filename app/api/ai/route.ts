@@ -3,6 +3,8 @@ import { z } from 'zod'
 import { chatScenarios, offlineChatFallback } from '@/lib/ai-studio'
 import { callLlmJson } from '@/lib/llm'
 
+export const maxDuration = 30
+
 const chatSchema = z.object({
   mode: z.literal('chat'),
   scenarioId: z.string().min(1),
