@@ -62,7 +62,9 @@ export function FourStrandsPanel({ ui }: { ui: UI }) {
       <div className="between wrap">
         <h2 id="four-strands-title"><Compass className="mint" />4×%25 Öğrenme Dengesi</h2>
         <span className="tag">
-          {report.total > 0 ? `Denge · %${report.balanceScore}` : 'Paul Nation modeli'}
+          {report.total > 0
+            ? `Denge · %${report.balanceScore} (${report.trackingMode === 'time' ? `${report.totalMinutes} dk` : 'aktivite'})`
+            : 'Paul Nation modeli'}
         </span>
       </div>
       <p>{report.suggestion}</p>
@@ -72,7 +74,9 @@ export function FourStrandsPanel({ ui }: { ui: UI }) {
             <div className="stack" style={{ flex: 1, gap: 6 }}>
               <div className="between wrap">
                 <b>{st.title}</b>
-                <small>%{st.percent} / hedef %25</small>
+                <small>
+                  %{st.percent} / hedef %25{report.trackingMode === 'time' ? ` · ${st.minutes} dk` : ''}
+                </small>
               </div>
               <Bar
                 value={st.percent}

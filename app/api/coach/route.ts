@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { evaluateLocally, type CoachFeedback } from '@/lib/coach'
 import { callLlmJson } from '@/lib/llm'
+import { BYOK_AI_LIMIT, SHARED_AI_LIMIT, checkRateLimit, clientIp, isAllowedOrigin } from '@/lib/rate-limit'
 
 export const maxDuration = 30
 
@@ -25,6 +26,10 @@ const feedbackSchema = z.object({
 })
 
 export async function POST(request: Request) {
+  if (!isAllowedOrigin(request)) {
+    return NextResponse.json({ error: 'Bu kaynaktan API erişimine izin verilmiyor.' }, { status: 403 })
+  }
+
   let rawBody: unknown
   try {
     rawBody = await request.json()
@@ -38,13 +43,23 @@ export async function POST(request: Request) {
   }
 
   const body = parsed.data
+  const userKey = request.headers.get('x-gemini-key')?.trim() || ''
   const apiKey =
-    request.headers.get('x-gemini-key')?.trim() ||
+    userKey ||
     process.env.GROQ_API_KEY?.trim() ||
     process.env.GEMINI_API_KEY?.trim() ||
     ''
   if (!apiKey) {
     return NextResponse.json(evaluateLocally(body))
+  }
+
+  const scope = userKey ? 'byok' : 'shared'
+  const limitResult = checkRateLimit(`coach:${scope}:${clientIp(request)}`, userKey ? BYOK_AI_LIMIT : SHARED_AI_LIMIT)
+  if (!limitResult.ok) {
+    return NextResponse.json(
+      evaluateLocally(body, `İstek limiti doldu (${limitResult.retryAfterSec} sn bekle); çevrimdışı rubrik değerlendirmesi kullanıldı.`),
+      { status: 429, headers: { 'Retry-After': String(limitResult.retryAfterSec) } },
+    )
   }
 
   const systemInstruction = `You are a Senior Bank IT Auditor and Business English Coach helping a Turkish learner improve their professional English.

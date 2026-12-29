@@ -1,6 +1,6 @@
 'use client'
 import {useState,useRef,useEffect,useMemo,useEffectEvent,useCallback} from 'react'
-import {day,initial,level,newLesson,track,vocabulary,type State,type Update} from '@/lib/engine'
+import {day,initial,level,newLesson,track,vocabulary,type State,type StrandKey,type Update} from '@/lib/engine'
 import {pronounce,stopVoice} from '@/lib/speech'
 import {read,readCommitted,save,flushed} from '@/lib/storage'
 import {isBlank,snapshot} from '@/lib/sync-plan'
@@ -32,7 +32,18 @@ sync();window.addEventListener('hashchange',sync)
 const t=setInterval(()=>tick(x=>x+1),15000)
 if(process.env.NODE_ENV==='production'&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').then(async()=>{const reg=await navigator.serviceWorker.ready;reg.active?.postMessage({assets:performance.getEntriesByType('resource').map(e=>e.name).filter(x=>x.startsWith(location.origin+'/_next/static/'))})}).catch(()=>toast('Çevrimdışı önbellek kurulamadı.'))
 return()=>{active=false;clearInterval(t);window.removeEventListener('hashchange',sync)}},[])
-const logTime=useEffectEvent(()=>update(t=>track(t,5)))
+const resolveStrand=(p:Page,state:State):StrandKey|undefined=>{
+  const domStrand=typeof document!=='undefined'?document.querySelector('[data-strand]')?.getAttribute('data-strand'):null
+  if(domStrand==='girdi'||domStrand==='cikti'||domStrand==='dil'||domStrand==='akicilik')return domStrand
+  if(p==='games')return 'akicilik'
+  if(p==='cases'||p==='ai'||p==='exam')return 'cikti'
+  if(p==='academy')return 'girdi'
+  if(p==='review')return 'dil'
+  if(p==='learn')return state.lesson?.origin==='Dinleme'?'girdi':'dil'
+  if(p==='practice')return 'girdi'
+  return undefined
+}
+const logTime=useEffectEvent(()=>update(t=>track(t,5,resolveStrand(page,t))))
 useEffect(()=>{if(!ready||!['learn','games','cases','placement','exam','practice','ai','review','academy'].includes(page))return
 let last=Date.now();const activity=()=>{last=Date.now()};window.addEventListener('pointerdown',activity);window.addEventListener('keydown',activity)
 const id=setInterval(()=>{if(!document.hidden&&Date.now()-last<90000)logTime()},5000)

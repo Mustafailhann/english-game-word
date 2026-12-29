@@ -224,6 +224,24 @@ function ShadowingView({ ui }: { ui: UI }) {
   )
 }
 
+type SpeechRecEvent = {
+  results: ArrayLike<{ isFinal?: boolean } & ArrayLike<{ transcript: string }>>
+}
+type ContinuousSpeechRec = {
+  lang: string
+  continuous: boolean
+  interimResults: boolean
+  onresult: ((e: SpeechRecEvent) => void) | null
+  onerror: (() => void) | null
+  onend: (() => void) | null
+  start: () => void
+  stop: () => void
+}
+type SpeechWindow = Window & {
+  SpeechRecognition?: new () => ContinuousSpeechRec
+  webkitSpeechRecognition?: new () => ContinuousSpeechRec
+}
+
 function FourThreeTwoView({ ui }: { ui: UI }) {
   const [track, setTrack] = useState<'daily' | 'audit'>('daily')
   const topics = track === 'daily' ? everydaySpeakingTopics : interviewQuestions
@@ -232,23 +250,69 @@ function FourThreeTwoView({ ui }: { ui: UI }) {
   const [running, setRunning] = useState(false)
   const [remaining, setRemaining] = useState<number>(ROUNDS_432[0].seconds)
   const [completedRounds, setCompletedRounds] = useState<number[]>([])
+  const [measureWpm, setMeasureWpm] = useState(false)
+  const [spokenWords, setSpokenWords] = useState(0)
+  const [roundStats, setRoundStats] = useState<Record<number, { words: number; wpm: number; seconds: number }>>({})
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const recRef = useRef<ContinuousSpeechRec | null>(null)
+  const speechOk = typeof window !== 'undefined' && Boolean((window as SpeechWindow).SpeechRecognition || (window as SpeechWindow).webkitSpeechRecognition)
 
   const prompt = topics[promptIndex % topics.length]
   const currentRound = ROUNDS_432[round]
 
-  useEffect(() => () => { if (intervalRef.current) clearInterval(intervalRef.current) }, [])
+  useEffect(() => () => {
+    if (intervalRef.current) clearInterval(intervalRef.current)
+    recRef.current?.stop()
+  }, [])
+
+  function stopSpeech() {
+    try { recRef.current?.stop() } catch { /* ignore */ }
+    recRef.current = null
+  }
+
+  function startSpeech() {
+    if (!measureWpm || !speechOk) return
+    const Ctor = (window as SpeechWindow).SpeechRecognition || (window as SpeechWindow).webkitSpeechRecognition
+    if (!Ctor) return
+    stopSpeech()
+    try {
+      const rec = new Ctor()
+      recRef.current = rec
+      rec.lang = ui.s.prefs.accent
+      rec.continuous = true
+      rec.interimResults = true
+      rec.onresult = e => {
+        let total = 0
+        for (let i = 0; i < e.results.length; i++) {
+          const text = e.results[i]?.[0]?.transcript?.trim() ?? ''
+          if (text) total += text.split(/\s+/).filter(Boolean).length
+        }
+        setSpokenWords(total)
+      }
+      rec.onerror = () => { recRef.current = null }
+      rec.start()
+    } catch {
+      recRef.current = null
+    }
+  }
 
   function stopTimer() {
     if (intervalRef.current) {
       clearInterval(intervalRef.current)
       intervalRef.current = null
     }
+    stopSpeech()
     setRunning(false)
   }
 
   function finishCurrentRound() {
     stopTimer()
+    const spent = Math.max(1, currentRound.seconds - remaining)
+    if (spokenWords > 0) {
+      const wpm = Math.round((spokenWords * 60) / spent)
+      setRoundStats(prev => ({ ...prev, [round]: { words: spokenWords, wpm, seconds: spent } }))
+    }
+    setSpokenWords(0)
     const nextDone = completedRounds.includes(round) ? completedRounds : [...completedRounds, round]
     setCompletedRounds(nextDone)
     if (round < ROUNDS_432.length - 1) {
@@ -268,10 +332,12 @@ function FourThreeTwoView({ ui }: { ui: UI }) {
   function startTimer() {
     if (running) { stopTimer(); return }
     setRunning(true)
+    startSpeech()
     intervalRef.current = setInterval(() => {
       setRemaining(prev => {
         if (prev <= 1) {
           if (intervalRef.current) { clearInterval(intervalRef.current); intervalRef.current = null }
+          stopSpeech()
           setRunning(false)
           return 0
         }
@@ -286,6 +352,8 @@ function FourThreeTwoView({ ui }: { ui: UI }) {
     setRound(0)
     setRemaining(ROUNDS_432[0].seconds)
     setCompletedRounds([])
+    setSpokenWords(0)
+    setRoundStats({})
   }
 
   function resetAll() {
@@ -293,19 +361,27 @@ function FourThreeTwoView({ ui }: { ui: UI }) {
     setRound(0)
     setRemaining(ROUNDS_432[0].seconds)
     setCompletedRounds([])
+    setSpokenWords(0)
+    setRoundStats({})
   }
 
   const elapsed = currentRound.seconds - remaining
+  const liveWpm = elapsed >= 3 && spokenWords > 0 ? Math.round((spokenWords * 60) / elapsed) : 0
 
   return (
     <div className="stack">
       <div className="row wrap">
-        <Toggle active={track === 'daily'} onClick={() => { stopTimer(); setTrack('daily'); setPromptIndex(0); setRound(0); setRemaining(ROUNDS_432[0].seconds); setCompletedRounds([]) }}>
+        <Toggle active={track === 'daily'} onClick={() => { stopTimer(); setTrack('daily'); setPromptIndex(0); setRound(0); setRemaining(ROUNDS_432[0].seconds); setCompletedRounds([]); setSpokenWords(0); setRoundStats({}) }}>
           Günlük & Medya ({everydaySpeakingTopics.length})
         </Toggle>
-        <Toggle active={track === 'audit'} onClick={() => { stopTimer(); setTrack('audit'); setPromptIndex(0); setRound(0); setRemaining(ROUNDS_432[0].seconds); setCompletedRounds([]) }}>
+        <Toggle active={track === 'audit'} onClick={() => { stopTimer(); setTrack('audit'); setPromptIndex(0); setRound(0); setRemaining(ROUNDS_432[0].seconds); setCompletedRounds([]); setSpokenWords(0); setRoundStats({}) }}>
           Mülakat & Denetim ({interviewQuestions.length})
         </Toggle>
+        {speechOk && (
+          <Toggle active={measureWpm} onClick={() => setMeasureWpm(!measureWpm)}>
+            <Mic size={14} /> Hız Ölçümü (WPM)
+          </Toggle>
+        )}
       </div>
       <label>
         Konuşma konusu
@@ -322,9 +398,9 @@ function FourThreeTwoView({ ui }: { ui: UI }) {
           <Toggle
             key={r.title}
             active={round === i}
-            onClick={() => { stopTimer(); setRound(i); setRemaining(r.seconds) }}
+            onClick={() => { stopTimer(); setRound(i); setRemaining(r.seconds); setSpokenWords(0) }}
           >
-            {r.title}{completedRounds.includes(i) ? ' ✓' : ''}
+            {r.title}{completedRounds.includes(i) ? ' ✓' : ''}{roundStats[i] ? ` · ${roundStats[i].wpm} WPM` : ''}
           </Toggle>
         ))}
       </div>
@@ -333,6 +409,9 @@ function FourThreeTwoView({ ui }: { ui: UI }) {
         <h2 style={{ fontSize: 36, fontVariantNumeric: 'tabular-nums' }}>
           {String(Math.floor(remaining / 60)).padStart(2, '0')}:{String(remaining % 60).padStart(2, '0')}
         </h2>
+        {measureWpm && (spokenWords > 0 || running) && (
+          <small className="mint">Algılanan: {spokenWords} kelime{liveWpm > 0 ? ` · ~${liveWpm} WPM` : ''}</small>
+        )}
         <Bar value={elapsed} max={currentRound.seconds} />
         <div className="row wrap">
           <button className="primary" onClick={startTimer}>

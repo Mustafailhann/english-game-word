@@ -59,7 +59,8 @@ useEffect(()=>{if(!end&&((time===0)||(match?score===deck.length:!feedback&&(inde
 },[time,score,end,match,feedback,index,deck.length,boss])
 function submit(w:Word,ok:boolean,ms:number,expected:string){
 if(end||feedback)return
-ui.update(t=>answer(t,w,[0,0,3,2,2,4,0,0,3,1,0,1,1,0,3][id],ok,false,ms))
+const chanceGame=id===0||id===6||id===7
+ui.update(t=>answer(t,w,[0,0,3,2,2,4,0,0,3,1,0,1,1,0,3][id],ok,false,ms,Date.now(),false,{fromGame:true,chanceGame}))
 if(ok)point(x=>x+1);else miss(xs=>[...xs,w])
 move(x=>x+1);if(!match)show({ok,expected})}
 if(end)return <Result correct={score} total={index}>{boss&&<h3>{score>=5?'Rakibi yendin!':'Rakip ayakta, bir tur daha dene.'}</h3>}{!!errors.length&&<><b>Pratik yapabileceğin kelimeler</b>{[...new Set(errors)].map(w=><button className="textLink" key={w.id} onClick={()=>ui.inspect(w)}>{w.en} · {w.tr}</button>)}</>}<button className="primary" onClick={exit}>Oyunlara Dön</button><button className="ghost" onClick={()=>ui.go('cases')}>Denetim Senaryoları</button></Result>
