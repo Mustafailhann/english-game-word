@@ -23,13 +23,13 @@ test('Voice Studio in Profile and Practice switches neural voices and /api/tts v
   await expect(studio).toBeVisible()
   await expect(studio.getByRole('button', { name: /Örnek Cümleyle Sesi Test Et/ })).toBeVisible()
 
-  await studio.getByLabel('Seslendirmen seçimi').selectOption('edge:en-US-AndrewMultilingualNeural')
-  await expect(studio.locator('.tag')).toContainText('Andrew (US Erkek)')
+  await studio.getByLabel('Seslendirmen seçimi').selectOption('edge:en-US-GuyNeural')
+  await expect(studio.locator('.tag')).toContainText('Guy (US Erkek)')
 
   // 3. Dil Atölyesi compact voice selector reflects the same saved voice and can switch to Sonia (UK Kadın)
   await page.goto('/#practice')
   const compact = page.getByLabel('Seslendirmen')
-  await expect(compact).toHaveValue('edge:en-US-AndrewMultilingualNeural')
+  await expect(compact).toHaveValue('edge:en-US-GuyNeural')
   await compact.selectOption('edge:en-GB-SoniaNeural')
   await expect(compact).toHaveValue('edge:en-GB-SoniaNeural')
 

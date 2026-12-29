@@ -58,7 +58,7 @@ async function synthesizeEdge(text: string, voiceName: string, rate: number): Pr
     })()
 
     const timeout = new Promise<null>(resolve => {
-      timer = setTimeout(() => resolve(null), 6500)
+      timer = setTimeout(() => resolve(null), 4800)
     })
 
     const result = await Promise.race([work, timeout])

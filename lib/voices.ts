@@ -15,40 +15,40 @@ export type VoicePreset = {
 export const VOICE_PRESETS: VoicePreset[] = [
   {
     id: 'auto',
-    label: 'Otomatik · Aksana göre doğal ses (Ava / Sonia)',
+    label: 'Otomatik · Aksana göre doğal ses (Jenny / Sonia)',
     shortLabel: 'Otomatik (Doğal)',
     provider: 'edge',
     accent: 'auto',
     gender: 'female',
   },
   {
-    id: 'edge:en-US-AvaMultilingualNeural',
-    label: 'Ava · Amerikan Kadın (Doğal & Net)',
-    shortLabel: 'Ava (US Kadın)',
+    id: 'edge:en-US-JennyNeural',
+    label: 'Jenny · Amerikan Kadın (Doğal & Net)',
+    shortLabel: 'Jenny (US Kadın)',
     provider: 'edge',
     accent: 'en-US',
     gender: 'female',
   },
   {
-    id: 'edge:en-US-AndrewMultilingualNeural',
-    label: 'Andrew · Amerikan Erkek (Profesyonel & Tok)',
-    shortLabel: 'Andrew (US Erkek)',
+    id: 'edge:en-US-GuyNeural',
+    label: 'Guy · Amerikan Erkek (Doğal & Tok)',
+    shortLabel: 'Guy (US Erkek)',
     provider: 'edge',
     accent: 'en-US',
     gender: 'male',
   },
   {
-    id: 'edge:en-US-EmmaMultilingualNeural',
-    label: 'Emma · Amerikan Kadın (Sıcak & Akıcı)',
-    shortLabel: 'Emma (US Kadın)',
+    id: 'edge:en-US-AriaNeural',
+    label: 'Aria · Amerikan Kadın (Canlı & Akıcı)',
+    shortLabel: 'Aria (US Kadın)',
     provider: 'edge',
     accent: 'en-US',
     gender: 'female',
   },
   {
-    id: 'edge:en-US-BrianMultilingualNeural',
-    label: 'Brian · Amerikan Erkek (Kurumsal & Sakin)',
-    shortLabel: 'Brian (US Erkek)',
+    id: 'edge:en-US-ChristopherNeural',
+    label: 'Christopher · Amerikan Erkek (Kurumsal & Sakin)',
+    shortLabel: 'Christopher (US Erkek)',
     provider: 'edge',
     accent: 'en-US',
     gender: 'male',
@@ -63,7 +63,7 @@ export const VOICE_PRESETS: VoicePreset[] = [
   },
   {
     id: 'edge:en-GB-RyanNeural',
-    label: 'Ryan · Britanya Erkek (Profesyonel & Net)',
+    label: 'Ryan · Britanya Erkek (BBC Tarzı & Net)',
     shortLabel: 'Ryan (UK Erkek)',
     provider: 'edge',
     accent: 'en-GB',
@@ -119,14 +119,28 @@ const ALLOWED_EDGE_VOICES = new Set(
   VOICE_PRESETS.filter(v => v.id.startsWith('edge:')).map(v => v.id.slice('edge:'.length)),
 )
 
+const LEGACY_VOICE_MAP: Record<string, string> = {
+  'edge:en-US-AvaMultilingualNeural': 'edge:en-US-JennyNeural',
+  'edge:en-US-AndrewMultilingualNeural': 'edge:en-US-GuyNeural',
+  'edge:en-US-EmmaMultilingualNeural': 'edge:en-US-AriaNeural',
+  'edge:en-US-BrianMultilingualNeural': 'edge:en-US-ChristopherNeural',
+}
+
+export function normalizeVoiceId(voiceId: string | undefined): string {
+  if (!voiceId || !voiceId.trim()) return 'auto'
+  const trimmed = voiceId.trim()
+  return LEGACY_VOICE_MAP[trimmed] ?? trimmed
+}
+
 const ALLOWED_ORPHEUS_VOICES = new Set(['diana', 'troy', 'hannah', 'daniel', 'autumn', 'austin'])
 
 export function resolveEdgeVoice(voiceId: string | undefined, accent: 'en-US' | 'en-GB'): string {
-  if (voiceId && voiceId.startsWith('edge:')) {
-    const candidate = voiceId.slice('edge:'.length)
+  const normalized = normalizeVoiceId(voiceId)
+  if (normalized.startsWith('edge:')) {
+    const candidate = normalized.slice('edge:'.length)
     if (ALLOWED_EDGE_VOICES.has(candidate)) return candidate
   }
-  return accent === 'en-GB' ? 'en-GB-SoniaNeural' : 'en-US-AvaMultilingualNeural'
+  return accent === 'en-GB' ? 'en-GB-SoniaNeural' : 'en-US-JennyNeural'
 }
 
 export function resolveOrpheusVoice(voiceId: string | undefined): string | null {
@@ -172,7 +186,6 @@ export function chunkTextForTts(text: string, maxLen = 180): string[] {
       }
       return
     }
-    // Split oversized sentence on punctuation or word boundaries
     const clauses = trimmed.split(/(?<=[,;:])\s+/)
     if (clauses.length > 1) {
       for (const c of clauses) pushPart(c)
@@ -207,7 +220,7 @@ export function chunkTextForTts(text: string, maxLen = 180): string[] {
 const ROBOTIC_VOICE_RE =
   /espeak|mbrola|festival|speech-?dispatcher|flite|pico|rhvoice|compact|zarvox|trinoids|bubbles|bells|whisper|boing|albert|bad news|good news|bahh|cellos|deranged|hysterical|pipe organ/i
 
-const PREMIUM_NEURAL_RE = /natural|neural|online\s*\(natural\)|aria|ava|andrew|jenny|guy|sonia|ryan|emma|brian/i
+const PREMIUM_NEURAL_RE = /natural|neural|online\s*\(natural\)|aria|ava|andrew|jenny|guy|sonia|ryan|emma|brian|christopher/i
 const GOOGLE_VOICE_RE = /^google\s+(us|uk)\s+english/i
 const APPLE_ENHANCED_RE = /enhanced|premium|siri|samantha|allison|alex|daniel|karen|moira|serena|tessa|oliver/i
 

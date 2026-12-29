@@ -3,9 +3,11 @@ import { useEffect, useState } from 'react'
 import { AudioLines, Volume2 } from 'lucide-react'
 import { getStoredGeminiKey } from '@/lib/coach'
 import {
+  getLastPlaybackInfo,
   getVoicePrefs,
   listNaturalBrowserVoices,
   setVoicePrefs,
+  subscribePlaybackInfo,
   subscribeVoicePrefs,
   type VoicePrefs,
 } from '@/lib/speech'
@@ -77,6 +79,9 @@ export function VoiceSettingsCard({ ui }: { ui: UI }) {
   const prefs = useVoicePrefs()
   const [browserVoices, setBrowserVoices] = useState<SpeechSynthesisVoice[]>([])
   const [hasGroqKey] = useState(() => getStoredGeminiKey().startsWith('gsk_'))
+  const [lastPlayed, setLastPlayed] = useState(() => getLastPlaybackInfo())
+
+  useEffect(() => subscribePlaybackInfo(() => setLastPlayed(getLastPlaybackInfo())), [])
 
   useEffect(() => {
     const refresh = () => setBrowserVoices(listNaturalBrowserVoices(ui.s.prefs.accent))
@@ -203,6 +208,7 @@ export function VoiceSettingsCard({ ui }: { ui: UI }) {
         >
           <Volume2 size={17} /> Örnek Cümleyle Sesi Test Et
         </button>
+        {lastPlayed && <small className="mint">Son çalan: {lastPlayed}</small>}
       </div>
     </section>
   )

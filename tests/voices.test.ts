@@ -10,12 +10,15 @@ import {
 } from '../lib/voices'
 
 test('resolveEdgeVoice selects accent-matched neural defaults and rejects unknown voices', () => {
-  assert.equal(resolveEdgeVoice('auto', 'en-US'), 'en-US-AvaMultilingualNeural')
+  assert.equal(resolveEdgeVoice('auto', 'en-US'), 'en-US-JennyNeural')
   assert.equal(resolveEdgeVoice('auto', 'en-GB'), 'en-GB-SoniaNeural')
-  assert.equal(resolveEdgeVoice('edge:en-US-AndrewMultilingualNeural', 'en-US'), 'en-US-AndrewMultilingualNeural')
+  assert.equal(resolveEdgeVoice('edge:en-US-GuyNeural', 'en-US'), 'en-US-GuyNeural')
   assert.equal(resolveEdgeVoice('edge:en-GB-RyanNeural', 'en-US'), 'en-GB-RyanNeural')
+  // Legacy MultilingualNeural IDs automatically map to verified fast neural voices
+  assert.equal(resolveEdgeVoice('edge:en-US-AvaMultilingualNeural', 'en-US'), 'en-US-JennyNeural')
+  assert.equal(resolveEdgeVoice('edge:en-US-AndrewMultilingualNeural', 'en-US'), 'en-US-GuyNeural')
   // Unknown or malicious voice string falls back safely to allowlisted default
-  assert.equal(resolveEdgeVoice('edge:evil<script>', 'en-US'), 'en-US-AvaMultilingualNeural')
+  assert.equal(resolveEdgeVoice('edge:evil<script>', 'en-US'), 'en-US-JennyNeural')
 })
 
 test('resolveOrpheusVoice validates allowlisted Orpheus personas', () => {

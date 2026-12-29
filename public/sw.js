@@ -1,4 +1,4 @@
-const CACHE='auditquest-shell-v7'
+const CACHE='auditquest-shell-v8'
 const SHELL=['/','/city.webp','/items.webp','/shield.svg','/icon-192.png','/icon-512.png','/manifest.webmanifest']
 const AUDIO_PACKS=['/en-us.bin','/en-gb.bin']
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting())))

@@ -1,5 +1,5 @@
 import { getStoredGeminiKey } from './coach'
-import { pickBestBrowserVoice, scoreBrowserVoice, type VoiceEngine } from './voices'
+import { normalizeVoiceId, pickBestBrowserVoice, scoreBrowserVoice, type VoiceEngine } from './voices'
 
 export type VoicePrefs = {
   engine: VoiceEngine
@@ -24,7 +24,7 @@ export function getVoicePrefs(): VoicePrefs {
     const parsed = JSON.parse(raw) as Partial<VoicePrefs>
     return {
       engine: parsed.engine === 'browser' ? 'browser' : 'neural',
-      voice: typeof parsed.voice === 'string' && parsed.voice.trim() ? parsed.voice.trim() : 'auto',
+      voice: normalizeVoiceId(typeof parsed.voice === 'string' ? parsed.voice : 'auto'),
       browserVoice: typeof parsed.browserVoice === 'string' ? parsed.browserVoice : '',
     }
   } catch {
@@ -78,7 +78,23 @@ function loadBrowserVoices(): Promise<SpeechSynthesisVoice[]> {
 }
 
 type Pack = { bytes: ArrayBuffer; index: Record<string, [number, number]>; offset: number }
-type CachedClip = { url: string; rateApplied: boolean; provider: string }
+type CachedClip = { url: string; rateApplied: boolean; provider: string; voiceUsed: string }
+
+let lastPlaybackInfo = ''
+const statusListeners = new Set<() => void>()
+function setPlaybackInfo(info: string) {
+  lastPlaybackInfo = info
+  for (const fn of statusListeners) fn()
+}
+export function getLastPlaybackInfo(): string {
+  return lastPlaybackInfo
+}
+export function subscribePlaybackInfo(listener: () => void): () => void {
+  statusListeners.add(listener)
+  return () => {
+    statusListeners.delete(listener)
+  }
+}
 
 const packs = new Map<string, Promise<Pack>>()
 const neuralCache = new Map<string, CachedClip>()
@@ -184,6 +200,7 @@ async function fetchNeuralClip(
       url: URL.createObjectURL(blob),
       rateApplied: res.headers.get('X-TTS-Rate-Applied') === '1',
       provider: res.headers.get('X-TTS-Provider') ?? 'neural',
+      voiceUsed: res.headers.get('X-TTS-Voice') ?? voice,
     }
     cacheClip(key, clip)
     return clip
@@ -295,6 +312,7 @@ export function pronounce(text: string, lang: string, rate: number, notify: (s: 
       const clip = await fetchNeuralClip(cleanText, lang, rate, prefs.voice, ctrl.signal)
       if (inflight === ctrl) inflight = undefined
       if (!clip || sequence !== current) return false
+      setPlaybackInfo(`${clip.voiceUsed} (${clip.provider === 'edge' ? 'Stüdyo Neural' : clip.provider === 'orpheus' ? 'Groq Orpheus' : 'Google WaveNet'})`)
       return await playAudioUrl(clip.url, clip.rateApplied ? 1 : rate, current)
     }
 
