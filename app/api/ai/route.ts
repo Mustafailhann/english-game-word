@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { chatScenarios, offlineChatFallback } from '@/lib/ai-studio'
 import { callLlmJson } from '@/lib/llm'
+import { BYOK_AI_LIMIT, SHARED_AI_LIMIT, checkRateLimit, clientIp, isAllowedOrigin } from '@/lib/rate-limit'
 
 export const maxDuration = 30
 
@@ -29,6 +30,10 @@ const storySchema = z.object({
 const bodySchema = z.discriminatedUnion('mode', [chatSchema, extractSchema, storySchema])
 
 export async function POST(request: Request) {
+  if (!isAllowedOrigin(request)) {
+    return NextResponse.json({ error: 'Bu kaynaktan API erişimine izin verilmiyor.' }, { status: 403 })
+  }
+
   let raw: unknown
   try {
     raw = await request.json()
@@ -42,11 +47,23 @@ export async function POST(request: Request) {
   }
 
   const body = parsed.data
+  const userKey = request.headers.get('x-gemini-key')?.trim() || ''
   const apiKey =
-    request.headers.get('x-gemini-key')?.trim() ||
+    userKey ||
     process.env.GROQ_API_KEY?.trim() ||
     process.env.GEMINI_API_KEY?.trim() ||
     ''
+
+  if (apiKey) {
+    const scope = userKey ? 'byok' : 'shared'
+    const limitResult = checkRateLimit(`ai:${scope}:${clientIp(request)}`, userKey ? BYOK_AI_LIMIT : SHARED_AI_LIMIT)
+    if (!limitResult.ok) {
+      return NextResponse.json(
+        { error: `Çok fazla AI isteği gönderildi. Lütfen ${limitResult.retryAfterSec} saniye sonra tekrar dene veya Profil → AI Koç bölümüne kendi anahtarını ekle.` },
+        { status: 429, headers: { 'Retry-After': String(limitResult.retryAfterSec) } },
+      )
+    }
+  }
 
   if (body.mode === 'chat') {
     const scenario = chatScenarios.find(s => s.id === body.scenarioId) ?? chatScenarios[0]

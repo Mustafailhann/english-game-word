@@ -37,7 +37,7 @@ b,strong{font-weight:650}
 .textLink{padding:0;min-height:32px;align-self:flex-start;gap:5px}
 .textLink:hover{text-decoration:underline}
 .ghost:disabled,.primary:disabled,.routeItem:disabled{opacity:.6}
-.art{display:inline-block;flex:none;background-image:url(/items.png);background-size:300% 300%;mix-blend-mode:lighten;vertical-align:middle}
+.art{display:inline-block;flex:none;background-image:url(/items.webp);background-size:300% 300%;mix-blend-mode:lighten;vertical-align:middle}
 .light .art{mix-blend-mode:normal;clip-path:inset(4% round 20%)}
 .shield{display:inline-block;width:35px;height:40px;background:url(/shield.svg) no-repeat center/contain}
 .loading{min-height:100dvh;justify-content:center;font:800 24px var(--title)}
@@ -87,7 +87,7 @@ header{border-bottom:1px solid var(--line);background:var(--side)}
 .content{padding-top:30px;padding-bottom:52px;animation:slideIn .22s ease-out}
 .pageHeading{margin-bottom:24px}
 .dashboard{gap:24px}
-.hero{border-radius:20px;position:relative;isolation:isolate;overflow:hidden;background-color:#090f21;background-image:linear-gradient(90deg,#081021ef 0%,#091228c9 24%,#08102535 48%,transparent 66%),url(/city.png);background-size:cover;background-position:center 51%;border:1px solid #2a3952;min-height:clamp(315px,24vw,410px);display:flex;align-items:flex-start;justify-content:center;flex-direction:column;padding:clamp(28px,2.7vw,52px);color:white}
+.hero{border-radius:20px;position:relative;isolation:isolate;overflow:hidden;background-color:#090f21;background-image:linear-gradient(90deg,#081021ef 0%,#091228c9 24%,#08102535 48%,transparent 66%),url(/city.webp);background-size:cover;background-position:center 51%;border:1px solid #2a3952;min-height:clamp(315px,24vw,410px);display:flex;align-items:flex-start;justify-content:center;flex-direction:column;padding:clamp(28px,2.7vw,52px);color:white}
 .chapter{color:#60f4c8;font-size:12px;font-weight:750;letter-spacing:1.55px;gap:7px;background:#0c3439ce;border:1px solid #3deeb94f;border-radius:7px;padding:6px 10px}
 .hero h1{font-size:clamp(38px,3.6vw,62px);margin:12px 0 5px;letter-spacing:-.048em;line-height:1.17;max-width:68%;text-wrap:balance}
 .hero p{color:#d1d9e9;font-size:16px}
@@ -286,7 +286,7 @@ main{margin:0}
 .headerIn .icon{width:30px}
 .brand{height:68px}
 .dashboard,.split{gap:16px}
-.hero{border-radius:16px;padding:22px 18px;min-height:286px;background-image:linear-gradient(90deg,#081022ee 0%,#09122792 44%,transparent 86%),linear-gradient(0deg,#081226cc,transparent 54%),url(/city.png);background-position:72% center}
+.hero{border-radius:16px;padding:22px 18px;min-height:286px;background-image:linear-gradient(90deg,#081022ee 0%,#09122792 44%,transparent 86%),linear-gradient(0deg,#081226cc,transparent 54%),url(/city.webp);background-position:72% center}
 .chapter{font-size:10px;padding:5px 8px}
 .hero h1{font-size:31px;max-width:85%;margin-top:14px}
 .hero p{font-size:13px;max-width:64%;line-height:1.5}

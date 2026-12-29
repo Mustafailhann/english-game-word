@@ -31,7 +31,10 @@ export function Reading({ui}:{ui:UI}){
       <section className="example stack" aria-label="Anlaşılırlık analizi">
         <div className="between wrap">
           <strong><Sparkles size={16} className="mint"/> {current.zoneLabel} · %{current.coverage} anlaşılırlık</strong>
-          <small>{current.unfamiliarWords.length} yeni terim</small>
+          <small>
+            {current.unfamiliarWords.length} yeni terim
+            {current.unknownOutsideCount > 0 ? ` · +${current.unknownOutsideCount} sözlük dışı` : ''}
+          </small>
         </div>
         <Bar value={current.coverage} max={100} color={current.zone==='ideal'?'#39d8aa':current.zone==='fluency'?'#51caff':'#ffb751'}/>
         <div className="row wrap">

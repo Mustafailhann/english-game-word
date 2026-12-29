@@ -15,6 +15,7 @@ export type StrandMetrics = {
   subtitle: string
   target: 25
   points: number
+  minutes: number
   percent: number
   gap: number
   action: StrandAction
@@ -22,6 +23,8 @@ export type StrandMetrics = {
 
 export type FourStrandsReport = {
   total: number
+  totalMinutes: number
+  trackingMode: 'time' | 'activity'
   balanceScore: number
   strands: StrandMetrics[]
   weakest: StrandMetrics
@@ -110,12 +113,26 @@ export function fourStrands(s: State): FourStrandsReport {
     },
   ]
 
-  const total = count(raw.map(item => item.points))
+  const strandSeconds: Record<StrandId, number> = { girdi: 0, cikti: 0, dil: 0, akicilik: 0 }
+  for (const d of days) {
+    if (!d.strandSec) continue
+    strandSeconds.girdi += d.strandSec.girdi ?? 0
+    strandSeconds.cikti += d.strandSec.cikti ?? 0
+    strandSeconds.dil += d.strandSec.dil ?? 0
+    strandSeconds.akicilik += d.strandSec.akicilik ?? 0
+  }
+  const totalSeconds = strandSeconds.girdi + strandSeconds.cikti + strandSeconds.dil + strandSeconds.akicilik
+  const useTime = totalSeconds >= 60
+
+  const totalActivity = count(raw.map(item => item.points))
+  const total = useTime ? totalSeconds : totalActivity
   const strands: StrandMetrics[] = raw.map(item => {
-    const percent = total ? ratio(item.points, total) : 0
+    const value = useTime ? strandSeconds[item.id] : item.points
+    const percent = total ? ratio(value, total) : 0
     return {
       ...item,
       target: 25,
+      minutes: Math.round((strandSeconds[item.id] / 60) * 10) / 10,
       percent,
       gap: Math.max(0, 25 - percent),
     }
@@ -124,7 +141,7 @@ export function fourStrands(s: State): FourStrandsReport {
   // Normalized L1 distance from ideal 25/25/25/25 distribution.
   const l1 = count(strands.map(st => Math.abs(st.percent - 25)))
   const balanceScore = total ? Math.max(0, Math.round(100 - l1 / 1.5)) : 0
-  const weakest = [...strands].sort((a, b) => a.points - b.points)[0]
+  const weakest = [...strands].sort((a, b) => (useTime ? a.minutes - b.minutes : a.points - b.points))[0]
 
   const suggestion = total === 0
     ? 'Paul Nation 4×%25 modeline göre girdi, çıktı, dil çalışması ve akıcılığı dengeli götürmek kalıcı akıcılık sağlar.'
@@ -132,7 +149,15 @@ export function fourStrands(s: State): FourStrandsReport {
       ? 'Dört öğrenme kolun çok dengeli ilerliyor. Bu ritmi koru.'
       : `En geride kalan kol: ${weakest.title} (%${weakest.percent} / hedef %25). Bugün bu alana 5–10 dakika ayırman gelişimini hızlandırır.`
 
-  return { total, balanceScore, strands, weakest, suggestion }
+  return {
+    total,
+    totalMinutes: Math.round((totalSeconds / 60) * 10) / 10,
+    trackingMode: useTime ? 'time' : 'activity',
+    balanceScore,
+    strands,
+    weakest,
+    suggestion,
+  }
 }
 
 export type ReadingItem = (typeof readings)[number]
@@ -147,6 +172,7 @@ export type ReadingInsight = {
   zoneLabel: string
   familiarWords: Word[]
   unfamiliarWords: Word[]
+  unknownOutsideCount: number
   completed: boolean
 }
 
@@ -157,13 +183,47 @@ export type ReadingPlan = {
 
 const FUNCTION_WORDS = new Set([
   'a', 'an', 'the', 'is', 'are', 'was', 'were', 'be', 'been', 'being',
-  'to', 'of', 'in', 'on', 'at', 'for', 'by', 'with', 'from', 'as', 'into', 'against', 'between', 'during', 'before', 'after', 'within', 'without', 'through', 'about',
-  'and', 'or', 'but', 'so', 'yet', 'if', 'when', 'while', 'because', 'that', 'this', 'these', 'those',
+  'to', 'of', 'in', 'on', 'at', 'for', 'by', 'with', 'from', 'as', 'into', 'onto', 'against', 'between', 'during', 'before', 'after', 'within', 'without', 'through', 'about', 'near', 'over', 'under', 'up', 'down', 'out', 'off', 'back', 'away', 'around', 'instead', 'due', 'per',
+  'and', 'or', 'but', 'so', 'yet', 'if', 'when', 'while', 'because', 'however', 'even', 'than', 'then', 'that', 'this', 'these', 'those', 'what', 'which', 'who', 'where', 'why', 'how',
   'i', 'you', 'he', 'she', 'it', 'we', 'they', 'me', 'him', 'her', 'us', 'them', 'my', 'your', 'his', 'its', 'our', 'their',
-  'has', 'have', 'had', 'do', 'does', 'did', 'will', 'would', 'can', 'could', 'must', 'should',
-  'not', 'no', 'only', 'also', 'still', 'all', 'both', 'every', 'each', 'more', 'most', 'same', 'next', 'last', 'new', 'old', 'small', 'large', 'quick',
-  'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'twenty',
+  'has', 'have', 'had', 'do', 'does', 'did', 'will', 'would', 'can', 'could', 'must', 'should', 'may', 'might',
+  'not', 'no', 'yes', 'only', 'also', 'still', 'all', 'both', 'every', 'each', 'more', 'most', 'less', 'same', 'next', 'last', 'first', 'second', 'third', 'new', 'old', 'small', 'large', 'big', 'quick', 'short', 'long', 'good', 'bad', 'high', 'low', 'hot', 'cold', 'fast', 'slow', 'heavy', 'clean', 'quiet', 'real', 'other', 'another', 'some', 'any', 'many', 'much', 'few', 'little', 'very', 'just', 'too', 'again', 'always', 'never', 'often', 'here', 'there', 'now', 'today', 'tomorrow', 'yesterday',
+  'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'twenty', 'thirty', 'forty', 'fifty', 'hundred',
+  'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday',
 ])
+
+const PROPER_NAMES = new Set([
+  'mina', 'sara', 'ben', 'jo', 'alex', 'maya', 'deniz', 'kerem', 'elm', 'cedar', 'river', 'northstar', 'turkish', 'english', 'youtube', 'hr', 'wi', 'fi', 'q1', 'q2', 'q3', 'q4',
+])
+
+function lookupStem(byClean: Map<string, Word>, tok: string): Word | undefined {
+  const direct = byClean.get(tok)
+  if (direct) return direct
+  if (tok.length <= 3) return undefined
+  if (tok.endsWith("'s")) return byClean.get(tok.slice(0, -2))
+  if (tok.endsWith('ies') && tok.length > 4) {
+    const hit = byClean.get(tok.slice(0, -3) + 'y')
+    if (hit) return hit
+  }
+  if (tok.endsWith('es') && tok.length > 4) {
+    const hit = byClean.get(tok.slice(0, -2))
+    if (hit) return hit
+  }
+  if (tok.endsWith('s')) {
+    const hit = byClean.get(tok.slice(0, -1))
+    if (hit) return hit
+  }
+  if (tok.endsWith('ed') && tok.length > 4) {
+    const hit = byClean.get(tok.slice(0, -2)) ?? byClean.get(tok.slice(0, -1))
+    if (hit) return hit
+  }
+  if (tok.endsWith('ing') && tok.length > 5) {
+    const base = tok.slice(0, -3)
+    const hit = byClean.get(base) ?? byClean.get(base + 'e')
+    if (hit) return hit
+  }
+  return undefined
+}
 
 export function isFamiliarWord(s: State, w: Word): boolean {
   if (s.known.includes(w.id)) return true
@@ -182,6 +242,8 @@ function tokenizeText(text: string): string[] {
 /**
  * Krashen Comprehensible Input (i+1) analysis for a single reading passage.
  * Ideal acquisition sits roughly around 85–97% familiar coverage; >=98% is fluency reading.
+ * Multi-word terms and inflected forms are matched against the dictionary, while genuinely
+ * unlearned out-of-dictionary content words honestly lower comprehension coverage.
  */
 export function readingComprehension(s: State, words: Word[], reading: ReadingItem, index: number): ReadingInsight {
   const byClean = new Map<string, Word>()
@@ -191,33 +253,44 @@ export function readingComprehension(s: State, words: Word[], reading: ReadingIt
   }
 
   const matchedById = new Map<string, Word>()
+  const multiWordTerms: { parts: string[]; word: Word }[] = []
   for (const term of reading.terms) {
-    const w = byClean.get(clean(term))
-    if (w) matchedById.set(w.id, w)
+    const cleaned = clean(term)
+    const w = byClean.get(cleaned)
+    if (w) {
+      matchedById.set(w.id, w)
+      if (cleaned.includes(' ')) multiWordTerms.push({ parts: cleaned.split(' '), word: w })
+    }
   }
 
   const tokens = tokenizeText(reading.text)
   let familiarTokens = 0
   let countedTokens = 0
+  let unknownOutsideCount = 0
 
-  for (const tok of tokens) {
+  for (let i = 0; i < tokens.length; i++) {
+    // Check multi-word dictionary expressions first (e.g., "wake up", "take notes")
+    const phraseMatch = multiWordTerms.find(
+      m => i + m.parts.length <= tokens.length && m.parts.every((p, off) => tokens[i + off] === p),
+    )
+    if (phraseMatch) {
+      countedTokens += phraseMatch.parts.length
+      if (isFamiliarWord(s, phraseMatch.word)) familiarTokens += phraseMatch.parts.length
+      i += phraseMatch.parts.length - 1
+      continue
+    }
+
+    const tok = tokens[i]
     countedTokens++
-    const dictWord = byClean.get(tok)
+    const dictWord = lookupStem(byClean, tok)
     if (dictWord) {
       matchedById.set(dictWord.id, dictWord)
       if (isFamiliarWord(s, dictWord)) familiarTokens++
-    } else if (FUNCTION_WORDS.has(tok) || /^\d+$/.test(tok)) {
+    } else if (FUNCTION_WORDS.has(tok) || PROPER_NAMES.has(tok) || /^\d+$/.test(tok)) {
       familiarTokens++
     } else {
-      // Proper names or inflected forms not listed as separate dictionary entries:
-      // check simple singular/stem match against dictionary before treating as neutral.
-      const stem = tok.endsWith('s') && tok.length > 3 ? byClean.get(tok.slice(0, -1)) : undefined
-      if (stem) {
-        matchedById.set(stem.id, stem)
-        if (isFamiliarWord(s, stem)) familiarTokens++
-      } else {
-        familiarTokens++
-      }
+      // Genuine content word outside the learner's known dictionary: do NOT inflate coverage.
+      unknownOutsideCount++
     }
   }
 
@@ -228,7 +301,7 @@ export function readingComprehension(s: State, words: Word[], reading: ReadingIt
 
   let zone: ComprehensionZone
   let zoneLabel: string
-  if (unfamiliarWords.length === 0 || coverage >= 98) {
+  if ((unfamiliarWords.length === 0 && unknownOutsideCount === 0) || coverage >= 98) {
     zone = 'fluency'
     zoneLabel = 'Akıcılık metni'
   } else if (coverage >= 85 || (coverage >= 78 && unfamiliarWords.length <= 4)) {
@@ -249,6 +322,7 @@ export function readingComprehension(s: State, words: Word[], reading: ReadingIt
     zoneLabel,
     familiarWords,
     unfamiliarWords,
+    unknownOutsideCount,
     completed,
   }
 }
