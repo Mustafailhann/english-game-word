@@ -6,6 +6,7 @@ import {pronounceWordByWord,stopVoice} from '@/lib/speech'
 import type {UI} from '@/lib/ui'
 import {Toggle} from './Atoms'
 import {CoachButton} from './CoachPanel'
+import {CompactVoiceSelect} from './VoiceSettings'
 import {Feedback} from './Learn'
 import {Reading} from './Reading'
 import {FluencyStudio} from './Fluency'
@@ -35,7 +36,7 @@ const maskWord=(tok:string)=>{
   return pre+core[0]+'_'.repeat(Math.max(1,core.length-1))+post
 }
 return <div className="stack focus" data-strand={tabStrands[tab]}><div className="stack" style={{gap:8}}><div className="row wrap"><small style={{minWidth:96}}>Temel Beceriler</small>{tasks.slice(0,4).map((x,i)=><Toggle key={x} active={i===tab} onClick={()=>{select(i);resetCard()}}>{x}</Toggle>)}</div><div className="row wrap"><small style={{minWidth:96}}>İleri Stüdyolar</small>{tasks.slice(4).map((x,offset)=><Toggle key={x} active={offset+4===tab} onClick={()=>{select(offset+4);resetCard()}}>{x}</Toggle>)}</div></div><div className="panel stack">
-{tab===2?<Reading ui={ui}/>:tab===3?<Writing ui={ui}/>:tab===4?<FluencyStudio ui={ui}/>:tab===5?<MediaLab ui={ui}/>:tab===6?<ToneStudio ui={ui}/>:<><div className="between wrap"><div className="row wrap"><span className="tag">{w.cat}</span><small>{sentenceWords.length} kelime</small></div><div className="row wrap">{tab===0&&<Toggle active={shortOnly} onClick={()=>{setShortOnly(!shortOnly);next(0);resetCard()}}>Kısa ve net cümleler</Toggle>}<select aria-label="Hız" value={speed} onChange={e=>rate(+e.target.value)}>{[.5,.75,.85,1,1.25].map(x=><option key={x} value={x}>{x}×</option>)}</select></div></div>
+{tab===2?<Reading ui={ui}/>:tab===3?<Writing ui={ui}/>:tab===4?<FluencyStudio ui={ui}/>:tab===5?<MediaLab ui={ui}/>:tab===6?<ToneStudio ui={ui}/>:<><div className="between wrap"><div className="row wrap"><span className="tag">{w.cat}</span><small>{sentenceWords.length} kelime</small></div><div className="row wrap">{tab===0&&<Toggle active={shortOnly} onClick={()=>{setShortOnly(!shortOnly);next(0);resetCard()}}>Kısa ve net cümleler</Toggle>}<CompactVoiceSelect ui={ui}/><select aria-label="Hız" value={speed} onChange={e=>rate(+e.target.value)}>{[.5,.75,.85,1,1.25].map(x=><option key={x} value={x}>{x}×</option>)}</select></div></div>
 <div className="row wrap">
   <button className="ghost" onClick={()=>{setActiveWord(-1);ui.speak(w.ex,speed)}}><Volume2 size={18}/>Cümleyi Dinle ({speed}×)</button>
   <button className="ghost" onClick={speakSlowClear}>{activeWord>=0?<><Pause size={17}/>Durdur ({activeWord+1}/{sentenceWords.length})</>:<><AudioLines size={17}/>Tane Tane Dinle (Duraklamalı)</>}</button>

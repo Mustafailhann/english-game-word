@@ -31,6 +31,12 @@ export const BYOK_AI_LIMIT: RateLimitConfig = {
   burstLimit: 12,
 }
 
+export const TTS_LIMIT: RateLimitConfig = {
+  limit: 180,
+  windowMs: 10 * 60_000,
+  burstLimit: 60,
+}
+
 export function clientIp(request: Request): string {
   const forwarded = request.headers.get('x-forwarded-for')
   if (forwarded) {

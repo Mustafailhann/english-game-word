@@ -7,6 +7,7 @@ import {download,flushed,recoveryCopies,restore} from '@/lib/storage'
 import {Art,Modal,Toggle} from './Atoms'
 import {CloudSettings} from './CloudSettings'
 import {CoachSettingsCard} from './CoachPanel'
+import {VoiceSettingsCard} from './VoiceSettings'
 import {NotificationCard} from './Motivation'
 import type {CloudSync} from '@/lib/use-cloud-sync'
 export function PreferencesForm({ui,done}:{ui:UI,done?:()=>void}){
@@ -27,6 +28,7 @@ const save=()=>download('auditquest-'+day()+'.json',JSON.stringify(s,null,2))
 return <div className="split"><section className="panel stack"><h2><Settings2/>Kişisel Tercihler</h2><PreferencesForm key={JSON.stringify(s.prefs)} ui={ui}/></section>
 <div className="stack"><section className="panel stack"><div className="row"><Art n={6} size={70}/><div><h2>{s.prefs.name}</h2><p>Seviye {level(s)} · {rank(s)}</p></div></div><button className="ghost" onClick={()=>go('shop')}>Karakter ve Mağaza</button><button className="ghost" onClick={()=>go('placement')}>Seviye Belirleme Testi</button></section>
 <CloudSettings cloud={cloud} profile={s}/>
+<VoiceSettingsCard ui={ui}/>
 <CoachSettingsCard ui={ui}/>
 <NotificationCard ui={ui}/>
 <section className="panel stack"><h2>Veri ve Yedekleme</h2><p>Bu tarayıcıda ilerlemenin yerel bir kopyası var. Site verilerini temizlersen kayıtların silinebilir. Düzenli yedek al.</p><button className="primary" onClick={save}><Download size={18}/>JSON Yedeği Al</button><label className="ghost file"><Upload size={18}/>Yedeği Geri Yükle<input type="file" accept=".json" onChange={async e=>{const f=e.target.files?.[0];e.target.value='';if(f)try{setBackup(restore(await f.text()))}catch{ui.toast('Yedek geçersiz. Mevcut verilerin korunuyor.')}}}/></label></section>

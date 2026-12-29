@@ -3,6 +3,7 @@ import type { NextConfig } from 'next'
 const config: NextConfig = {
   devIndicators: false,
   reactStrictMode: true,
+  serverExternalPackages: ['msedge-tts'],
   experimental: { cpus: 3 },
   async headers() {
     return [{

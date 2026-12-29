@@ -1,5 +1,14 @@
 # Sürüm geçmişi
 
+## 29 Aralık 2026 • Doğal Yapay Zekâ Seslendirme Stüdyosu (Neural TTS)
+
+- Robotik eSpeak / `localService` seslendirmesi yerine sunucu tabanlı **`/api/tts` Doğal Yapay Zekâ Seslendirme** motoru eklendi:
+  - **Stüdyo Doğal Sesler (Ücretsiz · Anahtarsız):** Ava, Andrew, Emma, Brian (Amerikan) ve Sonia, Ryan (Britanya) ile doğal SSML hız kontrolü (`0.5×–1.25×` arasında ses boğuklaşmadan yavaşlar).
+  - **Otomatik Yedek Zinciri:** Edge Neural → Google WaveNet → Doğal Tarayıcı Sesi (robotik eSpeak sesleri otomatik elenir) → çevrimdışı paket.
+  - **Groq Orpheus Stüdyo** sesleri (Diana, Troy, Hannah, Daniel) seçeneği eklendi.
+  - **Tane Tane Dinle** artık aynı doğal yapay zekâ sesiyle önbellekli ve önceden yüklemeli (prefetch) çalışır.
+- **Profil → Seslendirme Stüdyosu** (ses testi ile) ve **Dil Atölyesi** hızlı seslendirmen seçicisi eklendi.
+
 ## 29 Aralık 2026 • Dil Atölyesi Dinleme Netleştirme (Tane Tane & Kelime Analizi)
 
 - **Tane Tane Dinle (Duraklamalı):** Kelimeler arası 360 ms duraklama ve net telaffuz (`preservesPitch = true`) ile kelimelerin birbirine karışması önlendi.
