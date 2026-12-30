@@ -23,6 +23,8 @@ export function useCloudSync(ready: boolean, current: () => State,
   const active = useRef<string | undefined>(undefined)
   const working = useRef(false)
   const requested = useRef<PendingSync | undefined>(undefined)
+  const debounceTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const dirtyWhileOpen = useRef(false)
   const [followUp, setFollowUp] = useState<PendingSync>()
 
   const run = useCallback(async (account: string, options?: SyncOptions) => {
@@ -86,17 +88,37 @@ export function useCloudSync(ready: boolean, current: () => State,
     const check = () => {
       setOnline(navigator.onLine)
       const account = session?.user.id
-      if (account && document.visibilityState === 'visible') void run(account)
+      if (!account) return
+      if (document.visibilityState === 'visible') {
+        void run(account)
+      } else if (dirtyWhileOpen.current && navigator.onLine) {
+        dirtyWhileOpen.current = false
+        clearTimeout(debounceTimer.current)
+        void run(account)
+      }
+    }
+    const flushBeforeLeave = () => {
+      const account = session?.user.id
+      if (account && dirtyWhileOpen.current && navigator.onLine) {
+        dirtyWhileOpen.current = false
+        clearTimeout(debounceTimer.current)
+        void run(account)
+      }
     }
     check()
-    const interval = window.setInterval(check, 30_000)
+    const interval = window.setInterval(check, 15_000)
     window.addEventListener('online', check)
     window.addEventListener('offline', check)
+    window.addEventListener('focus', check)
+    window.addEventListener('pagehide', flushBeforeLeave)
     document.addEventListener('visibilitychange', check)
     return () => {
+      clearTimeout(debounceTimer.current)
       window.clearInterval(interval)
       window.removeEventListener('online', check)
       window.removeEventListener('offline', check)
+      window.removeEventListener('focus', check)
+      window.removeEventListener('pagehide', flushBeforeLeave)
       document.removeEventListener('visibilitychange', check)
     }
   }, [session?.user.id, run])
@@ -107,11 +129,26 @@ export function useCloudSync(ready: boolean, current: () => State,
     void run(followUp.account, followUp.options)
   }, [followUp, run])
 
+  const scheduleSync = useCallback((delayMs = 1200) => {
+    const account = active.current
+    if (!account) return
+    dirtyWhileOpen.current = true
+    clearTimeout(debounceTimer.current)
+    debounceTimer.current = setTimeout(() => {
+      dirtyWhileOpen.current = false
+      if (active.current === account && navigator.onLine) void run(account)
+    }, delayMs)
+  }, [run])
+
   function sync(options?: SyncOptions) {
-    if (session?.user.id) return run(session.user.id, options)
+    if (session?.user.id) {
+      dirtyWhileOpen.current = false
+      clearTimeout(debounceTimer.current)
+      return run(session.user.id, options)
+    }
   }
 
-  return { session, status, online, archiveVersion, sync, configured: supabase !== null }
+  return { session, status, online, archiveVersion, sync, scheduleSync, configured: supabase !== null }
 }
 
 export type CloudSync = ReturnType<typeof useCloudSync>

@@ -21,9 +21,9 @@ import {Placement,Academy,Practice,Exam} from '@/components/Extra'
 import {AiStudio} from '@/components/AiStudio'
 const pages={home:Dashboard,map:Career,quests:Missions,review:Review,learn:Learn,library:Library,games:Games,cases:Cases,stats:Stats,awards:Awards,shop:Shop,placement:Placement,academy:Academy,practice:Practice,ai:AiStudio,exam:Exam}
 export default function App(){
-const [s,set]=useState<State>(initial),ref=useRef(s),[ready,loaded]=useState(false),[err,error]=useState(''),[page,setPage]=useState<Page>('home'),[message,info]=useState(''),timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined),[detail,inspect]=useState<Word>(),[welcome,setup]=useState<{origin:string,w?:Word}>(),[replace,ask]=useState<{origin:string,w?:Word}>(),[up,celebrate]=useState(0),[,tick]=useState(0)
+const [s,set]=useState<State>(initial),ref=useRef(s),cloudNotifyRef=useRef<()=>void>(()=>{}),[ready,loaded]=useState(false),[err,error]=useState(''),[page,setPage]=useState<Page>('home'),[message,info]=useState(''),timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined),[detail,inspect]=useState<Word>(),[welcome,setup]=useState<{origin:string,w?:Word}>(),[replace,ask]=useState<{origin:string,w?:Word}>(),[up,celebrate]=useState(0),[,tick]=useState(0)
 function toast(msg:string){info(msg);clearTimeout(timer.current);timer.current=setTimeout(()=>info(''),2700)}
-const update:Update=recipe=>{const prev=ref.current,t=structuredClone(prev);recipe(t);ref.current=t;set(t);if(level(t)>level(prev))celebrate(level(t));if(t.xp>prev.xp)toast('+'+(t.xp-prev.xp)+' XP');save(t).catch(reason=>error(reason instanceof ProgressConflict
+const update:Update=recipe=>{const prev=ref.current,t=structuredClone(prev);recipe(t);ref.current=t;set(t);if(level(t)>level(prev))celebrate(level(t));if(t.xp>prev.xp)toast('+'+(t.xp-prev.xp)+' XP');save(t).then(()=>cloudNotifyRef.current()).catch(reason=>error(reason instanceof ProgressConflict
   ? 'Başka bir sekme daha yeni bir ilerleme kaydetti. Bu sekmedeki değişiklikleri Profil bölümünden yedekledikten sonra sayfayı yenile.'
   : 'Kayıt yapılamadı. Sayfayı kapatmadan önce profilinden yedek al.'))}
 useEffect(()=>{let active=true;read().then(data=>{if(active){ref.current=data;set(data);loaded(true)}}).catch(()=>error('Yerel kayıt açılamadı. Tarayıcının site verisi iznini kontrol et.'))
@@ -72,7 +72,8 @@ const applyCloud=useCallback(async(data:State,expected:string,active:()=>boolean
   catch(reason){if(ref.current===data){ref.current=previous;set(previous)}throw reason}
 },[])
 const cloud=useCloudSync(ready,current,applyCloud,flushCloud)
-const ui:UI={s,update,words,go,start,toast,inspect,speak}
+useEffect(()=>{cloudNotifyRef.current=cloud.scheduleSync},[cloud.scheduleSync])
+const ui:UI={s,update,words,go,start,toast,inspect,speak,cloud}
 const View=page==='profile'?null:pages[page]
 if(!ready)return <div className="loading"><span className="shield"/>{err||'AuditQuest'}</div>
 return <Shell page={page} ui={ui}>{View?<View ui={ui}/>:<Profile ui={ui} cloud={cloud}/>}{message&&<div key={message+day()} role="status" className="toast">{message}</div>}{err&&<div className="alert">{err}</div>}
