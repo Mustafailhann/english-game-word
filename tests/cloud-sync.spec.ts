@@ -141,7 +141,7 @@ test('iki cihaz çevrimdışı çalışır, çakışmayı gösterir ve seçilmey
     for (const device of [a, b]) {
       await device.waitForFunction(async () => {
         if (!navigator.serviceWorker.controller) return false
-        const cache = await caches.open('auditquest-shell-v6')
+        const cache = await caches.open('auditquest-shell-v8')
         const items = await cache.keys()
         return items.some(item => item.url.includes('/_next/static/chunks/app/page-'))
       })

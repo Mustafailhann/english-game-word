@@ -1,4 +1,4 @@
-import {BookOpen,CalendarCheck,Check,ChevronRight,Clock3,Gamepad2,Headphones,Layers3,LockKeyhole,Map,MapPinned,Play,RotateCcw,ShieldCheck,Star,Target,Zap} from 'lucide-react'
+import {BookOpen,CalendarCheck,Check,ChevronRight,Clock3,Cloud,CloudOff,Gamepad2,Headphones,Layers3,LockKeyhole,Map,MapPinned,Play,RefreshCw,RotateCcw,ShieldCheck,Star,Target,Zap} from 'lucide-react'
 import {useEffect,useState} from 'react'
 import {chapter,chapterCats,chapters,claim,day,due,quests,today,offset,count,grant} from '@/lib/engine'
 import type {UI} from '@/lib/ui'
@@ -28,13 +28,43 @@ return <section className="panel tasks">
 <span className={'xp '+(q.done?'ready':'')}>{s.paid[q.key]?<><Check size={16}/>Alındı</>:q.done?'Ödülü al':<><Zap size={15} fill="currentColor"/>100 XP</>}</span></button>)}
 <button className="chest" disabled={!unlocked||Object.hasOwn(s.paid,chest)} onClick={()=>{update(t=>claim(t,chest));setOpen(true)}}><Art n={3} size={48}/><b>{Object.hasOwn(s.paid,chest)?'Sandık açıldı':unlocked?'Sandığı aç':'Günlük ödül sandığı'}</b><span>{qs.filter(q=>q.done).length}/3</span>{unlocked?<Check size={16}/>:<LockKeyhole size={16}/>}</button>
 {open&&<Modal title="Günlük ödülün" close={()=>setOpen(false)}><div className="center stack"><Art n={3} size={120}/><h2>50 altın ve 2 elmas kazandın!</h2></div></Modal>}</section>}
+function CloudBanner({ui}:{ui:UI}){
+const cloud=ui.cloud
+if(!cloud?.configured||cloud.session===undefined)return null
+if(!cloud.session){
+  return <section className="panel between wrap" aria-label="Bulut eşitleme durumu">
+    <div className="row wrap"><CloudOff size={19}/><div><b>Bulut Eşitleme Hazır</b><p>Ev, ofis ve telefonda aynı veriyi görmek için hesabına giriş yap.</p></div></div>
+    <button className="primary" onClick={()=>ui.go('profile')}>Bulut Hesabına Giriş Yap</button>
+  </section>
+}
+if(cloud.status.kind==='unlinked'){
+  return <section className="panel between wrap" aria-label="Bulut eşitleme durumu">
+    <div className="row wrap"><Cloud className="mint" size={19}/><div><b>{cloud.session.user.email}</b><p>Bu cihazda otomatik bulut eşitlemeyi tek tıkla başlat.</p></div></div>
+    <button className="primary" disabled={!cloud.online} onClick={()=>void cloud.sync({enable:true})}>Bu Cihazda Eşitlemeyi Aç</button>
+  </section>
+}
+if(cloud.status.kind==='conflict'){
+  const remote=cloud.status.remote
+  return <section className="panel stack" aria-label="Bulut çakışma seçimi">
+    <div className="row wrap"><Cloud className="mint" size={19}/><b>Cihaz ve bulut verisi farklı — hangisiyle devam edilsin?</b></div>
+    <p>Seçmediğin kopya silinmez; Profil bölümünde indirilebilir yedek olarak saklanır.</p>
+    <div className="row wrap">
+      <button className="primary" disabled={!cloud.online} onClick={()=>void cloud.sync({decision:{keep:'cloud',cloud:remote}})}>Bulut Kopyasını Kullan ({remote.data.xp} XP · {Object.keys(remote.data.cards).length} kelime)</button>
+      <button className="ghost" disabled={!cloud.online} onClick={()=>void cloud.sync({decision:{keep:'device',cloud:remote}})}>Bu Cihazı Kullan ({ui.s.xp} XP · {Object.keys(ui.s.cards).length} kelime)</button>
+    </div>
+  </section>
+}
+return <section className="panel between wrap" aria-label="Bulut eşitleme aktif" style={{padding:'13px 18px'}}>
+  <small className="row wrap"><Cloud className="mint" size={16}/><b>Bulut Eşitleme Aktif</b> · {cloud.session.user.email} · {cloud.status.kind==='busy'||cloud.status.kind==='loading'?'Eşitleniyor…':!cloud.online?'Çevrimdışı (bağlanınca eşitlenir)':'Tüm cihazlarla senkron'}</small>
+  <button className="textLink" disabled={!cloud.online||cloud.status.kind==='busy'} onClick={()=>void cloud.sync()}><RefreshCw size={14}/>Şimdi Eşitle</button>
+</section>}
 export function Dashboard({ui}:{ui:UI}){
 const {s,words,go}=ui,a=today(s),pending=words.filter(w=>!s.known.includes(w.id)&&s.cards[w.id]&&due(s.cards[w.id])).length
 const dailyWords=words.filter(w=>w.cat===s.prefs.career||s.prefs.interests.includes(w.cat))
 const age=Math.max(0,Math.floor((Date.parse(day())-Date.parse(s.created??day()))/86400000))
 const word=(age===0?words.find(w=>w.id==='word-access'):dailyWords[age%dailyWords.length])??words[age%words.length]
 const quick=[{label:'Kelime Öğren',sub:a.words+' / '+s.prefs.target+' kelime',icon:Layers3,action:()=>ui.start('Yeni')},{label:'Akıllı Tekrar',sub:pending+' kelime hazır',icon:RotateCcw,action:()=>go('review')},{label:'Mini Oyunlar',sub:'Oynamaya başla',icon:Gamepad2,action:()=>go('games')},{label:'Dinleme',sub:'Sesli alıştırma',icon:Headphones,action:()=>go('practice')}]
-return <div className="dashboard stack"><Hero ui={ui}/><StreakBanner ui={ui}/><DailyPlanCard ui={ui}/>
+return <div className="dashboard stack"><Hero ui={ui}/><CloudBanner ui={ui}/><StreakBanner ui={ui}/><DailyPlanCard ui={ui}/>
 <div className="quick">{quick.map(({label,sub,icon:Icon,action})=><button key={label} onClick={action}><span className="tile"><Icon size={23}/></span><div><b>{label}</b><small>{sub}</small></div><ChevronRight className="chev" size={17}/></button>)}</div>
 <div className="split"><QuestPanel ui={ui}/>
 {word&&<section className="panel daily stack"><div className="between"><h2><BookOpen className="mint"/>Günün Kelimesi</h2><button className="icon" title="Favori" aria-label="Favori" onClick={()=>ui.update(t=>{t.favorite=t.favorite.includes(word.id)?t.favorite.filter(id=>id!==word.id):[...t.favorite,word.id]})}><Star size={21} fill={s.favorite.includes(word.id)?'#ffc34e':'none'}/></button></div>
